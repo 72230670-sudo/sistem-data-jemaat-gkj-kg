@@ -1,6 +1,97 @@
 import { useMemo, useState } from 'react'
 import { getFamilyMembers } from '../../lib/superAdminData.js'
 
+function highlightMatch(text, query) {
+  if (text === null || text === undefined || text === '') return null
+  if (!query || !query.trim()) return text
+
+  const terms = query
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+
+  if (terms.length === 0) return text
+
+  const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  const splitRegex = new RegExp(`(${escaped.join('|')})`, 'gi')
+  const testRegex = new RegExp(`^(?:${escaped.join('|')})$`, 'i')
+
+  const parts = String(text).split(splitRegex)
+
+  return parts.map((part, i) =>
+    testRegex.test(part) ? (
+      <mark key={i} className="sa-search-highlight">
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  )
+}
+
+function matchFamilyAndMembers(fam, members, query) {
+  if (!query) return true
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
+  if (terms.length === 0) return true
+
+  const familyMembers = getFamilyMembers(members, fam.no_kk)
+
+  const corpus = [
+    fam.no_kk,
+    fam.nama_kepala_keluarga,
+    fam.alamat,
+    fam.rt,
+    fam.rw,
+    fam.desa,
+    fam.dusun,
+    fam.kecamatan,
+    fam.kabupaten,
+    fam.provinsi,
+    fam.kode_pos,
+    ...familyMembers.flatMap((m) => [
+      m.nama_lengkap,
+      m.nik,
+      m.hubungan_keluarga,
+      m.no_whatsapp,
+      m.pekerjaan?.pekerjaan,
+      m.pekerjaan?.instansi,
+      m.pendidikan?.pendidikan_terakhir,
+    ]),
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+
+  return terms.every((term) => corpus.includes(term))
+}
+
+function getFamilyMemberMatchHint(fam, members, query) {
+  if (!query || !query.trim()) return null
+  const q = query.toLowerCase().trim()
+  const familyMembers = getFamilyMembers(members, fam.no_kk)
+
+  for (const m of familyMembers) {
+    const matched = []
+    if (m.nama_lengkap?.toLowerCase().includes(q) && !fam.nama_kepala_keluarga?.toLowerCase().includes(q)) {
+      matched.push(m.nama_lengkap)
+    }
+    if (m.pekerjaan?.pekerjaan?.toLowerCase().includes(q)) {
+      matched.push(`Profesi: ${m.pekerjaan.pekerjaan}`)
+    }
+    if (m.pendidikan?.pendidikan_terakhir?.toLowerCase().includes(q)) {
+      matched.push(`Pendidikan: ${m.pendidikan.pendidikan_terakhir}`)
+    }
+    if (matched.length > 0) {
+      return (
+        <div className="sa-match-hint" style={{ marginTop: 4 }}>
+          🔍 Anggota KK: {m.nama_lengkap} ({matched.join(' · ')})
+        </div>
+      )
+    }
+  }
+  return null
+}
+
 export default function DataKeluargaView({
   data,
   onAddFamily,
@@ -30,17 +121,8 @@ export default function DataKeluargaView({
   const [errorMsg, setErrorMsg] = useState('')
 
   const filteredFamilies = useMemo(() => {
-    const q = search.toLowerCase().trim()
-    return data.families.filter((f) => {
-      if (!q) return true
-      return (
-        f.no_kk.toLowerCase().includes(q) ||
-        f.nama_kepala_keluarga.toLowerCase().includes(q) ||
-        (f.alamat && f.alamat.toLowerCase().includes(q)) ||
-        (f.desa && f.desa.toLowerCase().includes(q))
-      )
-    })
-  }, [data.families, search])
+    return data.families.filter((f) => matchFamilyAndMembers(f, data.members, search))
+  }, [data.families, data.members, search])
 
   const cleanFamilyForm = {
     no_kk: '',
@@ -115,7 +197,7 @@ export default function DataKeluargaView({
             <span className="sa-search-icon">🔍</span>
             <input
               type="text"
-              placeholder="Cari No KK, nama kepala keluarga, alamat..."
+              placeholder="Cari No KK, kepala keluarga, alamat, atau anggota KK..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -156,22 +238,25 @@ export default function DataKeluargaView({
                 return (
                   <tr key={fam.no_kk}>
                     <td>
-                      <strong style={{ color: '#0284c7' }}>{fam.no_kk}</strong>
+                      <strong style={{ color: '#0284c7' }}>
+                        {highlightMatch(fam.no_kk, search)}
+                      </strong>
                     </td>
                     <td>
-                      <strong>{fam.nama_kepala_keluarga}</strong>
+                      <strong>{highlightMatch(fam.nama_kepala_keluarga, search)}</strong>
+                      {getFamilyMemberMatchHint(fam, data.members, search)}
                     </td>
                     <td>
-                      <div>{fam.alamat || '-'}</div>
+                      <div>{highlightMatch(fam.alamat, search) || '-'}</div>
                       <span style={{ fontSize: 11, color: '#64748b' }}>
                         RT {fam.rt || '-'}/RW {fam.rw || '-'}
                       </span>
                     </td>
                     <td>
-                      {fam.desa || '-'} {fam.dusun ? `(${fam.dusun})` : ''}
+                      {highlightMatch(fam.desa, search) || '-'} {fam.dusun ? `(${highlightMatch(fam.dusun, search)})` : ''}
                     </td>
                     <td>
-                      {fam.kecamatan || '-'}, {fam.kabupaten || '-'}
+                      {highlightMatch(fam.kecamatan, search) || '-'}, {highlightMatch(fam.kabupaten, search) || '-'}
                     </td>
                     <td style={{ textAlign: 'center' }}>
                       <span
@@ -298,6 +383,7 @@ export default function DataKeluargaView({
                       <th>Nama Lengkap</th>
                       <th>NIK</th>
                       <th>Status dlm Keluarga</th>
+                      <th>Pendidikan & Profesi</th>
                       <th>Jenis Kelamin</th>
                       <th>No WhatsApp</th>
                       <th>Status Keaktifan</th>
@@ -307,7 +393,7 @@ export default function DataKeluargaView({
                   <tbody>
                     {getFamilyMembers(data.members, selectedFamilyForView.no_kk).length === 0 ? (
                       <tr>
-                        <td colSpan="7">
+                        <td colSpan="8">
                           <div className="sa-empty-state">Belum ada anggota jemaat di dalam KK ini.</div>
                         </td>
                       </tr>
@@ -320,6 +406,17 @@ export default function DataKeluargaView({
                             <span className="sa-badge" style={{ backgroundColor: '#f1f5f9', color: '#334155' }}>
                               {m.hubungan_keluarga || 'Anggota'}
                             </span>
+                          </td>
+                          <td>
+                            <div style={{ fontSize: 12 }}>
+                              <strong>💼 {m.pekerjaan?.pekerjaan || '-'}</strong>
+                              {m.pekerjaan?.instansi && (
+                                <div style={{ fontSize: 11, color: '#64748b' }}>{m.pekerjaan.instansi}</div>
+                              )}
+                              <div style={{ fontSize: 11, color: '#475569', marginTop: 2 }}>
+                                🎓 {m.pendidikan?.pendidikan_terakhir || '-'}
+                              </div>
+                            </div>
                           </td>
                           <td>{m.jenis_kelamin}</td>
                           <td>{m.no_whatsapp || '-'}</td>

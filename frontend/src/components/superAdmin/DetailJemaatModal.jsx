@@ -169,6 +169,7 @@ export default function DetailJemaatModal({ isOpen, onClose, member, family, all
                       <th>Nama Anggota</th>
                       <th>NIK</th>
                       <th>Hubungan dlm KK</th>
+                      <th>Pendidikan & Profesi</th>
                       <th>Usia</th>
                       <th>Status Keaktifan</th>
                     </tr>
@@ -184,6 +185,17 @@ export default function DetailJemaatModal({ isOpen, onClose, member, family, all
                         </td>
                         <td>{famMem.nik}</td>
                         <td>{famMem.hubungan_keluarga || '-'}</td>
+                        <td>
+                          <div style={{ fontSize: 12 }}>
+                            <strong>💼 {famMem.pekerjaan?.pekerjaan || '-'}</strong>
+                            {famMem.pekerjaan?.instansi && (
+                              <div style={{ fontSize: 11, color: '#64748b' }}>{famMem.pekerjaan.instansi}</div>
+                            )}
+                            <div style={{ fontSize: 11, color: '#475569', marginTop: 2 }}>
+                              🎓 {famMem.pendidikan?.pendidikan_terakhir || '-'}
+                            </div>
+                          </div>
+                        </td>
                         <td>{calculateAge(famMem.tgl_lhr)} thn</td>
                         <td>
                           <span className="sa-badge sa-badge-aktif">
