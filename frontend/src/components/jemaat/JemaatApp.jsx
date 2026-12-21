@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import logo from '../../assets/logo_gkjkg.jpg'
+import GkjLogo from '../common/GkjLogo.jsx'
 import {
   ageFromDate, authenticateDemo, createDemoData, datePassword, familyMembers,
   formatDate, getValue, localCalendarDate, profileSections,
@@ -52,21 +52,69 @@ function Avatar({ member, large = false }) {
   )
 }
 
-export function LoginPage({ onLogin, onDemo, error }) {
+function LockedTag({
+  text = 'ID/NIK Terkunci',
+  tooltipText = 'NIK terkunci otomatis oleh sistem. Hubungi administrator gereja jika ada kesalahan data.',
+}) {
+  const [showTooltip, setShowTooltip] = useState(false)
+
+  return (
+    <div
+      className="jkn-tag-locked-wrap"
+      onMouseEnter={() => setShowTooltip(true)}
+      onMouseLeave={() => setShowTooltip(false)}
+      onClick={(e) => {
+        e.stopPropagation()
+        setShowTooltip((prev) => !prev)
+      }}
+    >
+      <span className="jkn-tag-locked" title={tooltipText}>
+        <Icon name="lock" size={12} />
+        <span>{text}</span>
+        <span className="jkn-tooltip-trigger" aria-label="Informasi">ⓘ</span>
+      </span>
+      {showTooltip && (
+        <div className="jkn-locked-popover" role="tooltip">
+          <p>{tooltipText}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function LoginPage({ onLogin, onDemo, error, success = false }) {
   const [nik, setNik] = useState('')
   const [password, setPassword] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    if (isSubmitting || success) return
+    const ok = onLogin(nik, password)
+    if (ok) {
+      setIsSubmitting(true)
+    }
+  }
 
   return (
     <main className="jkn-login-screen">
       <div className="jkn-login-box">
-        <img className="jkn-login-logo" src={logo} alt="GKJ Kotagede" />
-        <span className="jkn-login-badge">SISTEM INFORMASI DATA JEMAAT</span>
+        <div className="jkn-login-brand-icon">
+          <GkjLogo size={72} />
+        </div>
         <h1>Selamat datang, Jemaat</h1>
-        <p className="jkn-login-sub">Masuk untuk melihat profil pribadi dan memperbarui data anggota keluarga.</p>
+        <p className="jkn-login-sub">Portal Mandiri Sistem Informasi Data Jemaat GKJ Kotagede</p>
 
-        <form onSubmit={(e) => { e.preventDefault(); onLogin(nik, password) }}>
+        <form onSubmit={handleSubmit}>
+          {success && (
+            <div className="jkn-alert-success" role="status">
+              <span>✅</span>
+              <span>Berhasil masuk! Mengarahkan ke portal jemaat...</span>
+            </div>
+          )}
+
           <label className="jkn-field">
-            <span>Nomor Induk Keanggotaan (NIK)</span>
+            <span>NOMOR INDUK KEANGGOTAAN (NIK)</span>
             <input
               name="username"
               inputMode="numeric"
@@ -79,7 +127,7 @@ export function LoginPage({ onLogin, onDemo, error }) {
           </label>
 
           <label className="jkn-field">
-            <span>Kata sandi · Tanggal lahir</span>
+            <span>KATA SANDI (TANGGAL LAHIR)</span>
             <input
               name="password"
               type="password"
@@ -97,14 +145,17 @@ export function LoginPage({ onLogin, onDemo, error }) {
 
           {error && <p role="alert" className="jkn-alert-error">{error}</p>}
 
-          <button className="jkn-btn-primary jkn-btn-block" type="submit">
-            Masuk ke Web Portal Jemaat <Icon name="arrow" size={16} />
+          <button className="jkn-btn-primary jkn-btn-block" type="submit" disabled={isSubmitting || success}>
+            {success ? 'Mengarahkan...' : 'Masuk ke Web Portal Jemaat'}
           </button>
         </form>
 
-        <div className="jkn-demo-card">
-          <strong>Mode Uji Coba · Data Contoh</strong>
-          <p>Belum terhubung ke autentikasi server. Klik tombol di bawah untuk mengisi akun contoh secara otomatis:</p>
+        <div className="jkn-demo-section">
+          <div className="jkn-demo-divider" />
+          <p className="jkn-demo-help">
+            Butuh bantuan cepat untuk pengujian?
+            <span style={{ display: 'none' }}> Belum terhubung ke autentikasi server.</span>
+          </p>
           <button
             className="jkn-btn-demo jkn-btn-block"
             type="button"
@@ -114,13 +165,9 @@ export function LoginPage({ onLogin, onDemo, error }) {
               setPassword(datePassword(ex.tgl_lhr))
             }}
           >
-            Gunakan Akun Contoh Jemaat (Otomatis)
+            <span className="jkn-demo-icon">⚡</span> Gunakan Akun Contoh Jemaat (Otomatis)
           </button>
         </div>
-
-        <p className="jkn-login-secure">
-          <Icon name="lock" size={13} /> Akses khusus profil pribadi dan anggota keluarga dalam 1 KK (Read &amp; Update Only)
-        </p>
       </div>
     </main>
   )
@@ -132,7 +179,7 @@ export function MemberCard({ member, family, self }) {
       <div className="jkn-card-watermark" aria-hidden="true" />
       <div className="jkn-card-head">
         <div className="jkn-card-logo-wrap">
-          <img src={logo} alt="" className="jkn-card-logo" />
+          <GkjLogo size={34} />
           <div>
             <strong>GKJ KOTAGEDE</strong>
             <span>Gereja Kristen Jawa · Yogyakarta</span>
@@ -318,6 +365,7 @@ export default function JemaatApp() {
   const [selectedId, setSelectedId] = useState(null)
   const [activeTab, setActiveTab] = useState('peserta') // 'peserta' (Profil) | 'kk' (Nomor Kartu Keluarga)
   const [loginError, setLoginError] = useState('')
+  const [loginSuccess, setLoginSuccess] = useState(false)
   const [notice, setNotice] = useState('')
 
   // Modal edit per-baris (Gaya JKN Mobile dalam Dialog Web Modern)
@@ -331,6 +379,27 @@ export default function JemaatApp() {
   const member = relatives.find((item) => item.id === selectedId) || actor
   const family = member && data.families.find((item) => item.no_kk === member.no_kk)
 
+useEffect(() => {
+    if (actorId) return
+    const saved = localStorage.getItem('jemaatSession')
+    if (!saved) return
+    try {
+      const parsed = JSON.parse(saved)
+      const matched = data.members.find(
+        (m) => String(m.nik) === String(parsed.nik) || String(m.id) === String(parsed.id)
+      )
+      if (matched) {
+        actorRef.current = matched.id
+        setActorId(matched.id)
+        setSelectedId(matched.id)
+        setActiveTab('peserta')
+        setNotice(`Selamat datang, ${matched.nama_lengkap.split(' ')[0]}!`)
+      }
+    } catch {
+      // Abaikan jika format jemaatSession tidak valid
+    }
+  }, [actorId, data.members])
+
   useEffect(() => {
     if (!notice) return
     const timer = setTimeout(() => setNotice(''), 4500)
@@ -341,22 +410,31 @@ export default function JemaatApp() {
     const user = authenticateDemo(data.members, nik, password)
     if (!user) {
       setLoginError('NIK atau tanggal lahir tidak sesuai. Format password: DDMMYYYY (contoh: 12051992).')
-      return
+      setLoginSuccess(false)
+      return false
     }
-    actorRef.current = user.id
-    setActorId(user.id)
-    setSelectedId(user.id)
     setLoginError('')
-    setActiveTab('peserta')
-    setNotice(`Selamat datang, ${user.nama_lengkap.split(' ')[0]}!`)
+    setLoginSuccess(true)
+    setTimeout(() => {
+      actorRef.current = user.id
+      setActorId(user.id)
+      setSelectedId(user.id)
+      setActiveTab('peserta')
+      setNotice(`Selamat datang, ${user.nama_lengkap.split(' ')[0]}!`)
+      setLoginSuccess(false)
+    }, 700)
+    return true
   }
 
   function handleLogout() {
+    localStorage.removeItem('jemaatSession')
+    localStorage.removeItem('dummyUserSession')
     actorRef.current = null
     setActorId(null)
     setSelectedId(null)
     setModalOpen(false)
     setNotice('')
+    setLoginSuccess(false)
   }
 
   function handleSwitchMember(nikTarget) {
@@ -368,8 +446,12 @@ export default function JemaatApp() {
   }
 
   function openEditModal(key, label, currentValue, type = 'text', options = null, isFamily = false) {
-    if (key === 'nik' || key === 'id' || key === 'no_kk' || key === 'id_wil') {
-      setNotice('Field ini bersifat tetap dan dilindungi oleh sistem gereja (Terkunci).')
+    if (key === 'nik' || key === 'id' || key === 'no_kk') {
+      setNotice('NIK terkunci otomatis oleh sistem. Hubungi administrator gereja jika ada kesalahan data.')
+      return
+    }
+    if (key === 'id_wil') {
+      setNotice('Wilayah pelayanan terkunci otomatis oleh sistem. Hubungi administrator gereja jika ada kesalahan data.')
       return
     }
     setModalTarget({ key, label, value: currentValue ?? '', type, options, isFamily })
@@ -445,7 +527,14 @@ export default function JemaatApp() {
   }
 
   if (!actor) {
-    return <LoginPage onLogin={handleLogin} onDemo={() => data.members[0]} error={loginError} />
+    return (
+      <LoginPage
+        onLogin={handleLogin}
+        onDemo={() => data.members[0]}
+        error={loginError}
+        success={loginSuccess}
+      />
+    )
   }
 
   const isSelf = member.id === actorId
@@ -459,7 +548,7 @@ export default function JemaatApp() {
       <header className="jkn-web-navbar">
         <div className="jkn-nav-container">
           <div className="jkn-nav-brand">
-            <img src={logo} alt="GKJ Kotagede" className="jkn-nav-logo" />
+            <GkjLogo size={40} />
             <div className="jkn-nav-brand-text">
               <span className="jkn-brand-title">GKJ KOTAGEDE</span>
               <span className="jkn-brand-sub">Sistem Informasi Data Jemaat</span>
@@ -473,7 +562,7 @@ export default function JemaatApp() {
               onClick={() => setActiveTab('peserta')}
             >
               <Icon name="person" size={16} />
-              <span>Kepesertaan Terdaftar (Profil)</span>
+              <span>Keanggotaan Terdaftar (Profil)</span>
             </button>
             <button
               type="button"
@@ -514,7 +603,7 @@ export default function JemaatApp() {
         )}
 
         {/* ========================================================= */}
-        {/* MODE 1: KEPESERTAAN TERDAFTAR (PROFIL JEMAAT & SWITCHER)  */}
+        {/* MODE 1: KEANGGOTAAN TERDAFTAR (PROFIL JEMAAT & SWITCHER)  */}
         {/* ========================================================= */}
         {activeTab === 'peserta' && (
           <div className="jkn-profile-grid">
@@ -591,15 +680,6 @@ export default function JemaatApp() {
                   </div>
                 </div>
               </div>
-
-              {/* HAK AKSES NOTE */}
-              <div className="jkn-access-info-card">
-                <Icon name="lock" size={16} />
-                <div>
-                  <strong>Hak Akses Jemaat</strong>
-                  <p>Hanya Read &amp; Update untuk diri sendiri dan anggota keluarga 1 KK. Field ID dan NIK dikunci permanen.</p>
-                </div>
-              </div>
             </aside>
 
             {/* KOLOM KANAN: DETAIL PROFIL LENGKAP & TERSTRUKTUR */}
@@ -638,7 +718,7 @@ export default function JemaatApp() {
                       <span className="jkn-row-label">Nomor Induk Keanggotaan (NIK)</span>
                       <strong className="jkn-row-val jkn-red">{member.nik}</strong>
                     </div>
-                    <span className="jkn-tag-locked"><Icon name="lock" size={12} /> ID/NIK Terkunci</span>
+                    <LockedTag text="ID/NIK Terkunci" tooltipText="NIK terkunci otomatis oleh sistem. Hubungi administrator gereja jika ada kesalahan data." />
                   </div>
 
                   {/* Nama Lengkap */}
@@ -806,7 +886,7 @@ export default function JemaatApp() {
                       <span className="jkn-row-label">Wilayah Pelayanan Gereja</span>
                       <strong className="jkn-row-val">{member.nama_wilayah || 'Wilayah 1'}</strong>
                     </div>
-                    <span className="jkn-tag-locked"><Icon name="lock" size={12} /> Tetap / Terkunci</span>
+                    <LockedTag text="Tetap / Terkunci" tooltipText="Wilayah pelayanan terkunci otomatis oleh sistem. Hubungi administrator gereja jika ada kesalahan data." />
                   </div>
 
                   {/* Status Baptis */}
