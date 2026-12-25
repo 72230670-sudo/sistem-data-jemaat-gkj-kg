@@ -53,23 +53,21 @@ body {
   margin: 0;
   background-color: var(--bg);
   color: var(--text);
+  overflow-x: clip;
 }
 
 #root {
   width: 100%;
-  /* Diubah dari 1126px agar memenuhi layar */
   max-width: 100%;
   margin: 0;
-  /* Diubah dari 0 auto */
   text-align: left;
-  /* Diubah agar teks tidak rata tengah otomatis */
   border-inline: none;
-  /* Menghilangkan garis batas vertikal di samping */
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   background-color: var(--bg);
+  overflow-x: clip;
 }
 
 h1,
