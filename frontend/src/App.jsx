@@ -1,21 +1,21 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './components/landing/LandingPage';
-import Login from './pages/Auth/Login'; // Sesuaikan jalur foldernya jika berbeda
+import Login from './pages/Auth/Login';
+import DashboardAdminSuper from './pages/superAdmin/DashboardAdminSuper';
 import DashboardAdminWilayah from './pages/adminWilayah/DashboardAdminWilayah';
+import DashboardJemaat from './pages/jemaat/DashboardJemaat';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Rute untuk halaman utama / landing page */}
         <Route path="/" element={<LandingPage />} />
-
-        {/* Rute untuk halaman login pendataan jemaat */}
         <Route path="/login" element={<Login />} />
-
-        {/* Rute untuk halaman admin wilayah */}
+        <Route path="/super-admin" element={<DashboardAdminSuper />} />
         <Route path="/admin-wilayah" element={<DashboardAdminWilayah />} />
+        <Route path="/DashboardJemaat" element={<DashboardJemaat />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );

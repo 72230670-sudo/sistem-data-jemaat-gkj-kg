@@ -1,0 +1,20 @@
+[33m7353bd7[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32madminWilayah[m[33m)[m HEAD@{0}: checkout: moving from superadmin-gina to adminWilayah
+[33mf891cd9[m[33m ([m[1;31morigin/superadmin-gina[m[33m, [m[1;32msuperadmin-gina[m[33m)[m HEAD@{1}: checkout: moving from adminWilayah to superadmin-gina
+[33m7353bd7[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32madminWilayah[m[33m)[m HEAD@{2}: reset: moving to HEAD
+[33m7353bd7[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32madminWilayah[m[33m)[m HEAD@{3}: checkout: moving from superadmin-gina to adminWilayah
+[33mf891cd9[m[33m ([m[1;31morigin/superadmin-gina[m[33m, [m[1;32msuperadmin-gina[m[33m)[m HEAD@{4}: checkout: moving from adminWilayah to superadmin-gina
+[33m7353bd7[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32madminWilayah[m[33m)[m HEAD@{5}: commit (merge): Merge branch 'superadmin-gina' of https://github.com/72230670-sudo/sistem-data-jemaat-gkj-kg into adminWilayah
+[33m854edac[m[33m ([m[1;31morigin/backup/adminWilayah-2026-12-25[m[33m, [m[1;32mbackup/adminWilayah-2026-12-25[m[33m)[m HEAD@{6}: checkout: moving from backup/adminWilayah-2026-12-25 to adminWilayah
+[33m854edac[m[33m ([m[1;31morigin/backup/adminWilayah-2026-12-25[m[33m, [m[1;32mbackup/adminWilayah-2026-12-25[m[33m)[m HEAD@{7}: checkout: moving from adminWilayah to backup/adminWilayah-2026-12-25
+[33m854edac[m[33m ([m[1;31morigin/backup/adminWilayah-2026-12-25[m[33m, [m[1;32mbackup/adminWilayah-2026-12-25[m[33m)[m HEAD@{8}: commit: chore(backup): snapshot adminWilayah sebelum pindah/pull
+[33m7383ac1[m HEAD@{9}: checkout: moving from jemaat to adminWilayah
+[33m12a0dec[m[33m ([m[1;31morigin/jemaat[m[33m, [m[1;32mjemaat[m[33m)[m HEAD@{10}: checkout: moving from adminWilayah to jemaat
+[33m7383ac1[m HEAD@{11}: reset: moving to HEAD
+[33m7383ac1[m HEAD@{12}: pull origin jemaat: Merge made by the 'ort' strategy.
+[33m1dba5ef[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m HEAD@{13}: checkout: moving from jemaat to adminWilayah
+[33m12a0dec[m[33m ([m[1;31morigin/jemaat[m[33m, [m[1;32mjemaat[m[33m)[m HEAD@{14}: checkout: moving from adminWilayah to jemaat
+[33m1dba5ef[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m HEAD@{15}: checkout: moving from jemaat to adminWilayah
+[33m12a0dec[m[33m ([m[1;31morigin/jemaat[m[33m, [m[1;32mjemaat[m[33m)[m HEAD@{16}: checkout: moving from adminWilayah to jemaat
+[33m1dba5ef[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m HEAD@{17}: checkout: moving from jemaat to adminWilayah
+[33m12a0dec[m[33m ([m[1;31morigin/jemaat[m[33m, [m[1;32mjemaat[m[33m)[m HEAD@{18}: checkout: moving from superadmin-gina to jemaat
+[33mf891cd9[m[33m ([m[1;31morigin/superadmin-gina[m[33m, [m[1;32msuperadmin-gina[m[33m)[m HEAD@{19}: checkout: moving from adminWilayah to superadmin-gina
