@@ -170,14 +170,38 @@ export default function Login() {
                     throw new Error('Data role akun tidak ditemukan di tabel users.');
                 }
 
+                const normalizedRole = String(userProfile.role || '').trim().toLowerCase();
+
                 localStorage.removeItem('jemaatSession');
                 localStorage.removeItem('dummyUserSession');
+                localStorage.removeItem('adminWilayahSession');
 
-                if (userProfile.role === 'adminWilayah') {
+                if (normalizedRole === 'admin_wilayah' || normalizedRole === 'adminwilayah') {
+                    const { data: profileRow } = await supabase
+                        .from('profiles')
+                        .select('id, email, nama_lengkap, role, id_wil, is_active')
+                        .eq('id', data.user.id)
+                        .maybeSingle();
+
+                    if (profileRow?.is_active === false) {
+                        throw new Error('Akun admin wilayah sedang nonaktif.');
+                    }
+
+                    localStorage.setItem(
+                        'adminWilayahSession',
+                        JSON.stringify({
+                            user_id: data.user.id,
+                            email: profileRow?.email || data.user.email,
+                            nama_lengkap: profileRow?.nama_lengkap || '',
+                            role: 'admin_wilayah',
+                            id_wil: profileRow?.id_wil ?? null,
+                        })
+                    );
+
                     navigate('/admin-wilayah', { replace: true });
-                } else if (userProfile.role === 'superAdmin') {
+                } else if (normalizedRole === 'super_admin' || normalizedRole === 'superadmin') {
                     navigate('/super-admin', { replace: true });
-                } else if (userProfile.role === 'jemaat') {
+                } else if (normalizedRole === 'jemaat') {
                     const { data: jemaatRow } = await supabase
                         .from('jemaat')
                         .select('nik, nama_lengkap, id_wil, no_kk, status_jemaat, tgl_lhr')
@@ -218,6 +242,7 @@ export default function Login() {
                     // Lanjutkan bila tidak ada sesi aktif
                 }
                 localStorage.removeItem('dummyUserSession');
+                localStorage.removeItem('adminWilayahSession');
 
                 // Coba RPC utama sesuai DashboardJemaat, lalu fallback ke login_jemaat bila belum ada
                 let rpcResult = await supabase.rpc('get_jemaat_kk_by_nik_tgl', {

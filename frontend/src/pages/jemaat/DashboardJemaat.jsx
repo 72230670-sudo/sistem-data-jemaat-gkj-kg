@@ -86,9 +86,28 @@ function isRpcMissingError(error) {
 function formatSupabaseError(err) {
     if (!err) return 'Gagal memuat data jemaat dari Supabase.';
     if (err.code === '42501' || /permission denied/i.test(err.message || '')) {
-        return 'Akses ditolak (401/42501): Sesi login tidak memiliki izin baca langsung ke tabel jemaat. Gunakan RPC SECURITY DEFINER atau periksa sesi Auth.';
+        return 'Akses ditolak (401/42501): Sesi login tidak memiliki izin akses langsung ke tabel jemaat. Gunakan RPC SECURITY DEFINER atau periksa sesi Auth.';
     }
     return err.message || 'Gagal memuat data jemaat dari Supabase.';
+}
+
+function readStoredSession() {
+    try {
+        const raw = localStorage.getItem('jemaatSession');
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
+
+function writeStoredSession(patch) {
+    try {
+        const current = readStoredSession();
+        if (!current) return;
+        localStorage.setItem('jemaatSession', JSON.stringify({ ...current, ...patch }));
+    } catch {
+        // Abaikan kegagalan storage
+    }
 }
 
 export function Icon({ name, size = 18 }) {
@@ -303,15 +322,6 @@ export function ReadOnlyRecords({ member }) {
     );
 }
 
-function readStoredSession() {
-    try {
-        const raw = localStorage.getItem('jemaatSession');
-        return raw ? JSON.parse(raw) : null;
-    } catch {
-        return null;
-    }
-}
-
 export default function DashboardJemaat({ userSession }) {
     const navigate = useNavigate();
     const session = useMemo(
@@ -409,9 +419,10 @@ export default function DashboardJemaat({ userSession }) {
     const loadMemberFromSupabase = useCallback(
         async (nikTarget, { asActor = false, tglLhr = '' } = {}) => {
             const nikClean = String(nikTarget).trim();
+            const effectiveTglLhr = tglLhr || readStoredSession()?.tgl_lhr || '';
 
-            if (tglLhr) {
-                const bundle = await fetchKkBundleViaRpc(nikClean, tglLhr);
+            if (effectiveTglLhr) {
+                const bundle = await fetchKkBundleViaRpc(nikClean, effectiveTglLhr);
                 if (bundle && bundle.members.length > 0) {
                     const targetMember =
                         bundle.members.find((m) => String(m.nik).trim() === nikClean) || bundle.members[0];
@@ -431,7 +442,7 @@ export default function DashboardJemaat({ userSession }) {
             const { data: { session: authSession } } = await supabase.auth.getSession();
             if (!authSession) {
                 throw new Error(
-                    'Akses ditolak (401/42501): Sesi login tidak memiliki izin baca langsung ke tabel jemaat. Gunakan RPC SECURITY DEFINER atau periksa sesi Auth.'
+                    'Sesi login NIK + Tanggal Lahir tidak lengkap atau sesi Auth tidak aktif. Silakan login ulang.'
                 );
             }
 
@@ -551,8 +562,9 @@ export default function DashboardJemaat({ userSession }) {
             return;
         }
 
+        const effectiveTglLhr = session?.tgl_lhr || readStoredSession()?.tgl_lhr || '';
         const { data: { session: authSession } } = await supabase.auth.getSession();
-        if (!session?.tgl_lhr && !authSession) {
+        if (!effectiveTglLhr && !authSession) {
             setNotice('Sesi NIK + tanggal lahir belum lengkap untuk memuat ulang profil. Silakan login ulang jika perlu.');
             setActiveTab('peserta');
             return;
@@ -560,7 +572,7 @@ export default function DashboardJemaat({ userSession }) {
 
         setLoading(true);
         try {
-            await loadMemberFromSupabase(targetKey, { tglLhr: session?.tgl_lhr || '' });
+            await loadMemberFromSupabase(targetKey, { tglLhr: effectiveTglLhr });
             setActiveTab('peserta');
         } catch (err) {
             setNotice(formatSupabaseError(err));
@@ -588,35 +600,73 @@ export default function DashboardJemaat({ userSession }) {
         setModalError('');
         try {
             const fieldKey = modalTarget.key;
+            const { data: { session: authSession } } = await supabase.auth.getSession();
+
             if (modalTarget.table === 'keluarga') {
                 if (!ALLOWED_KELUARGA_UPDATE_FIELDS.has(fieldKey)) {
                     throw new Error('Field keluarga tidak diizinkan untuk diubah.');
                 }
                 if (!member.no_kk) throw new Error('Nomor KK tidak tersedia pada data jemaat.');
 
-                const { error } = await supabase
-                    .from('keluarga')
-                    .update({ [fieldKey]: modalTarget.value })
-                    .eq('no_kk', member.no_kk);
-                if (error) throw error;
+                if (authSession?.user) {
+                    const { error } = await supabase
+                        .from('keluarga')
+                        .update({ [fieldKey]: modalTarget.value })
+                        .eq('no_kk', member.no_kk);
+                    if (error) throw error;
+                } else {
+                    throw new Error(
+                        'Perubahan alamat KK untuk sesi NIK + Tanggal Lahir memerlukan RPC SECURITY DEFINER di Supabase.'
+                    );
+                }
+
                 setFamily((prev) => ({ ...(prev || { no_kk: member.no_kk }), [fieldKey]: modalTarget.value }));
             } else {
                 if (!ALLOWED_JEMAAT_UPDATE_FIELDS.has(fieldKey)) {
                     throw new Error('Field jemaat tidak diizinkan untuk diubah.');
                 }
 
-                const { error } = await supabase
-                    .from('jemaat')
-                    .update({ [fieldKey]: modalTarget.value })
-                    .eq('nik', String(member.nik));
-                if (error) throw error;
+                let nextValue = modalTarget.value;
 
-                setMember((prev) => (prev ? { ...prev, [fieldKey]: modalTarget.value } : prev));
+                if (authSession?.user) {
+                    const { error } = await supabase
+                        .from('jemaat')
+                        .update({ [fieldKey]: nextValue })
+                        .eq('nik', String(member.nik));
+                    if (error) throw error;
+                } else {
+                    const authTglLhr = actor?.tgl_lhr || session?.tgl_lhr || readStoredSession()?.tgl_lhr || member.tgl_lhr;
+                    if (!authTglLhr) {
+                        throw new Error('Tanggal lahir sesi tidak ditemukan. Silakan login ulang.');
+                    }
+
+                    if (fieldKey === 'tmpt_lhr') {
+                        const { data: rpcRows, error } = await supabase.rpc('update_jemaat_tmpt_lhr_by_nik_tgl', {
+                            p_nik: String(member.nik),
+                            p_tgl_lhr: authTglLhr,
+                            p_tmpt_lhr: nextValue,
+                        });
+                        if (error) throw error;
+                        const updated = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
+                        if (updated && Object.prototype.hasOwnProperty.call(updated, 'tmpt_lhr')) {
+                            nextValue = updated.tmpt_lhr ?? '';
+                        }
+                    } else {
+                        throw new Error(
+                            `Perubahan ${modalTarget.label} untuk sesi NIK + Tanggal Lahir belum tersedia di RPC. Gunakan RPC SECURITY DEFINER atau login Auth.`
+                        );
+                    }
+                }
+
+                setMember((prev) => (prev ? { ...prev, [fieldKey]: nextValue } : prev));
                 if (actor?.nik === member.nik) {
-                    setActor((prev) => (prev ? { ...prev, [fieldKey]: modalTarget.value } : prev));
+                    setActor((prev) => (prev ? { ...prev, [fieldKey]: nextValue } : prev));
+                    if (fieldKey === 'tgl_lhr') {
+                        writeStoredSession({ tgl_lhr: nextValue });
+                    }
                 }
                 setRelatives((prev) =>
-                    prev.map((item) => (item.nik === member.nik ? { ...item, [fieldKey]: modalTarget.value } : item))
+                    prev.map((item) => (item.nik === member.nik ? { ...item, [fieldKey]: nextValue } : item))
                 );
             }
 
@@ -806,19 +856,6 @@ export default function DashboardJemaat({ userSession }) {
                                         <div className="dj-row-body">
                                             <span className="dj-row-label">Nama Lengkap</span>
                                             <strong className="dj-row-val">{member.nama_lengkap || '-'}</strong>
-                                        </div>
-                                        <span className="dj-row-edit">Ubah</span>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        className="dj-row"
-                                        onClick={() => openEditModal('status_jemaat', 'Status Jemaat', member.status_jemaat, 'select', ['Aktif', 'Pasif', 'Tidak Aktif', 'Simpatisan'])}
-                                    >
-                                        <div className="dj-row-icon"><Icon name="church" /></div>
-                                        <div className="dj-row-body">
-                                            <span className="dj-row-label">Status Jemaat</span>
-                                            <strong className="dj-row-val is-highlight">{(member.status_jemaat || '-').toUpperCase()}</strong>
                                         </div>
                                         <span className="dj-row-edit">Ubah</span>
                                     </button>
