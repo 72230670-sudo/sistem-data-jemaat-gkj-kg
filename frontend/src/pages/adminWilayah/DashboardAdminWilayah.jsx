@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import GkjLogo from '../../components/common/GkjLogo.jsx';
 import { supabase } from '../../lib/supabaseClient';
 import './DashboardAdminWilayah.css';
-import { EDIT_JEMAAT_TABS, EMPTY_JEMAAT_FORM, FOTO_BUCKET, JEMAAT_TABS, NAMA_BULAN } from '../../features/adminWilayah/constants/adminWilayahConstants';
+import { EDIT_JEMAAT_TABS, EMPTY_JEMAAT_FORM, JEMAAT_TABS, NAMA_BULAN } from '../../features/adminWilayah/constants/adminWilayahConstants';
 import { buildWaUrl, formatTanggalIndo, isAdminWilayahRole, maskIdentifier, normalizeRole, parseDateParts, suggestNextKkNumber, suggestNextNik, validateFotoFile } from '../../features/adminWilayah/utils/adminWilayahHelpers';
 import Icon from '../../features/adminWilayah/components/AdminWilayahIcon';
 import { ColumnBarChart, DonutChart, SakramenBreakdownCard } from '../../features/adminWilayah/components/WilayahCharts';
+import { uploadMemberPhoto } from '../../services/adminWilayah/storageService';
 
 
 
@@ -129,30 +130,7 @@ export default function DashboardAdminWilayah() {
         return () => clearTimeout(t);
     }, [notice]);
 
-    const uploadFotoJemaat = useCallback(async (file, nik) => {
-        if (!file) return null;
-        const validationErr = validateFotoFile(file);
-        if (validationErr) {
-            throw new Error(validationErr);
-        }
-
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const path = `wilayah/${nik}-${Date.now()}.${ext || 'jpg'}`;
-
-        const { error: upErr } = await supabase.storage
-            .from(FOTO_BUCKET)
-            .upload(path, file, { upsert: true, contentType: file.type });
-
-        if (upErr) {
-            throw new Error(`Gagal mengunggah foto ke Storage: ${upErr.message}`);
-        }
-
-        const { data } = supabase.storage.from(FOTO_BUCKET).getPublicUrl(path);
-        if (!data?.publicUrl) {
-            throw new Error('URL publik foto tidak tersedia setelah unggah.');
-        }
-        return data.publicUrl;
-    }, []);
+    const uploadFotoJemaat = useCallback((file, nik) => uploadMemberPhoto(file, nik), []);
 
     const fetchJemaatByWilayah = useCallback(async (idWil) => {
         const { data, error } = await supabase
