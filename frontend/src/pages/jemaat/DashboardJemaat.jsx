@@ -39,6 +39,32 @@ const ALLOWED_KELUARGA_UPDATE_FIELDS = new Set([
     'alamat',
 ]);
 
+ // Konstanta untuk pengaturan foto jemaat
+            const PHOTO_BUCKET = 'foto-jemaat';
+            const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // 2 MB
+            const PHOTO_STORAGE_KEY = 'jemaatPhotoOverride';
+
+            // Fungsi untuk membaca dan menulis override foto jemaat di localStorage
+            function readPhotoOverride() {
+                try {
+                    const raw = localStorage.getItem(PHOTO_STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : {};
+                } catch {
+                    return {};
+                }
+            }
+
+            // Fungsi untuk menulis override foto jemaat di localStorage
+            function writePhotoOverride(nik, url) {
+                if (!nik) return;
+                try {
+                    const current = readPhotoOverride();
+                    localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify({ ...current, [nik]: url }));
+                } catch {
+                    // Abaikan jika storage full atau error
+                }
+            }
+
 function localCalendarDate() {
     const now = new Date();
     const y = now.getFullYear();
@@ -128,7 +154,8 @@ export function Icon({ name, size = 18 }) {
     );
 }
 
-function Avatar({ member, large = false }) {
+function Avatar({ member, photoUrl, large = false }) {
+    const resolvedPhoto = photoUrl || member?.foto || '';
     const initials = (member?.nama_lengkap || 'GJ')
         .trim()
         .split(/\s+/)
@@ -139,8 +166,8 @@ function Avatar({ member, large = false }) {
 
     return (
         <span className={`dj-avatar${large ? ' is-lg' : ''}`}>
-            {member?.foto ? (
-                <img src={member.foto} alt={`Foto ${member.nama_lengkap || 'jemaat'}`} />
+            {resolvedPhoto ? (
+                <img src={resolvedPhoto} alt={`Foto ${member?.nama_lengkap || 'jemaat'}`} />
             ) : (
                 initials
             )}
@@ -174,7 +201,24 @@ function LockedTag({ text = 'ID/NIK Terkunci', tooltipText }) {
     );
 }
 
-export function MemberCard({ member, family, self }) {
+
+export function MemberCard({ member, family, self, photoUrl, uploadingPhoto, onPhotoChange }) {
+    const fileInputRef = useRef(null);
+    const [imgBroken, setImgBroken] = useState(false);
+    const resolvedPhoto = photoUrl || member?.foto || '';
+
+    useEffect(() => {
+        setImgBroken(false);
+    }, [resolvedPhoto, member?.nik]);
+
+    const initials = (member?.nama_lengkap || 'GJ')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase();
+    
     return (
         <section className="dj-digital-card" aria-label="Kartu jemaat digital">
             <div className="dj-card-head">
@@ -207,6 +251,46 @@ export function MemberCard({ member, family, self }) {
                     </p>
                 </div>
             </div>
+
+            <div className="dj-card-photo-slot">
+                <div className="dj-card-photo-frame" aria-label="Foto profil jemaat">
+                    {resolvedPhoto && !imgBroken ? (
+                    <img 
+                        src={resolvedPhoto} 
+                        alt={`Foto ${member?.nama_lengkap || 'jemaat'}`} 
+                        onError={() => setImgBroken(true)} />
+                    ) : (
+                        <div className="dj-card-photo-placeholder">
+                            <span>{initials}</span>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {onPhotoChange && (
+                <>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="dj-sr-only"
+                        onChange={ (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (file) onPhotoChange(file);
+                        }}
+                    />
+                    <button
+                        type="button"
+                        className="dj-card-photo-btn"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={uploadingPhoto}
+                    >
+                        <Icon name="upload" size={12} />
+                        <span>{uploadingPhoto ? 'Mengunggah...' : 'Unggah foto baru'}</span>
+                    </button>
+                </>
+            )}
 
             <div className="dj-card-footer">
                 <span className="dj-badge-active">
@@ -361,6 +445,68 @@ export default function DashboardJemaat({ userSession }) {
             mountedRef.current = false;
         };
     }, []);
+
+    // State untuk mengelola override foto jemaat di localStorage
+    const [photoOverrides, setPhotoOverrides] = useState(() => readPhotoOverride());
+    const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+    const handleUploadPhoto = useCallback(async (file) => {
+        if (!member?.nik || !file) return;
+        if (!file.type.startsWith('image/')) {
+        setNotice('Pilih file gambar (JPG, PNG, atau WebP).');
+        return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+        setNotice('Ukuran foto maksimal 2 MB.');
+        return;
+    }
+
+    setUploadingPhoto(true);
+    try {
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const filePath = `${member.nik}/profil-${Date.now()}.${ext || 'jpg'}`;
+
+        const { error: uploadError } = await supabase.storage
+            .from(PHOTO_BUCKET)
+            .upload(filePath, file, { upsert: true, contentType: file.type });
+
+        let finalUrl = '';
+        if (!uploadError) {
+            const { data: publicData } = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(filePath);
+            finalUrl = publicData?.publicUrl || '';
+         } else {
+            finalUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ''));
+                reader.onerror = () => reject(reader.error || new Error('Gagal membaca file gambar.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (!finalUrl) throw new Error('URL foto tidak berhasil dibuat.');
+
+        const nikKey = String(member.nik);
+        writePhotoOverride(nikKey, finalUrl);
+        setPhotoOverrides((prev) => ({ ...prev, [nikKey]: finalUrl }));
+        setMember((prev) => (prev ? { ...prev, foto: finalUrl } : prev));
+        setRelatives((prev) => 
+            prev.map((item) => (String(item.nik) === nikKey ? { ...item, foto: finalUrl } : item))
+        );
+        if (actor && String(actor.nik) === nikKey) {
+            setActor((prev) => (prev ? { ...prev, foto: finalUrl } : prev));
+        }
+
+        setNotice(
+            uploadError
+                ? 'Foto berhasil diunggah ke localStorage, tetapi gagal diunggah ke Supabase Storage.'
+                : 'Foto profil jemaat berhasil diperbarui.'
+        );
+    } catch (err) {
+        setNotice(formatSupabaseError(err));
+    } finally {
+        setUploadingPhoto(false);
+    }
+}, [member, actor]);
 
     const resolveWilayahLabel = useCallback(async (idWil) => {
         if (idWil === null || idWil === undefined || idWil === '') return '-';
@@ -764,7 +910,14 @@ export default function DashboardJemaat({ userSession }) {
                 {activeTab === 'peserta' ? (
                     <div className="dj-profile-grid">
                         <aside className="dj-sidebar">
-                            <MemberCard member={member} family={family} self={isSelf} />
+                            <MemberCard 
+                                member={member} 
+                                family={family} 
+                                self={isSelf}
+                                photoUrl={photoOverrides[String(member.nik)] || member.foto || ''}
+                                uploadingPhoto={uploadingPhoto}
+                                onPhotoChange={handleUploadPhoto}
+                            />
 
                             <div className="dj-sidebar-card">
                                 <div className="dj-sidebar-card-head">
