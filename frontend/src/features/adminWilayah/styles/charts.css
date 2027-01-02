@@ -1,0 +1,274 @@
+﻿/* Charts 2x2 */
+.daw-charts-grid {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.daw-chart-card {
+    background-color: var(--daw-surface-warm);
+    border: 1px solid var(--daw-border);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.daw-chart-head {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--daw-border-soft);
+}
+
+.daw-chart-head h4 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.daw-chart-head span {
+    font-size: 11.5px;
+    color: var(--daw-muted);
+}
+
+.daw-donut-body {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.daw-donut-total {
+    font-size: 21px;
+    font-weight: 800;
+    fill: var(--daw-text);
+}
+
+.daw-donut-sub {
+    font-size: 10.5px;
+    fill: var(--daw-muted);
+}
+
+.daw-legend {
+    flex: 1;
+    min-width: 170px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.daw-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+}
+
+.daw-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.daw-legend-val {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.daw-col-grid {
+    display: grid;
+    gap: 10px;
+    align-items: end;
+    padding-top: 6px;
+}
+
+.daw-col-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+}
+
+.daw-col-val {
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.daw-col-track {
+    width: 100%;
+    max-width: 64px;
+    height: 142px;
+    background-color: var(--daw-surface-muted);
+    border: 1px solid var(--daw-border-soft);
+    border-radius: 8px 8px 4px 4px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.daw-col-fill {
+    width: 100%;
+    border-radius: 6px 6px 0 0;
+}
+
+.daw-col-label {
+    font-size: 11.5px;
+    color: var(--daw-muted);
+}
+
+/* SakramenBreakdownCard */
+.daw-stack-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.daw-stack-bar {
+    display: flex;
+    width: 100%;
+    height: 26px;
+    border-radius: 999px;
+    overflow: hidden;
+    background-color: var(--daw-surface-muted);
+    border: 1px solid var(--daw-border);
+}
+
+.daw-stack-seg {
+    height: 100%;
+    transition: width 0.25s ease;
+}
+
+.daw-stack-legend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    font-size: 12px;
+}
+
+.daw-stack-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.daw-stack-item strong {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.daw-funnel-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--daw-border-soft);
+    font-size: 12px;
+}
+
+.daw-funnel-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.daw-funnel-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--daw-surface-muted);
+    overflow: hidden;
+}
+
+.daw-funnel-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.daw-funnel-fill.is-baptis {
+    background-color: #d97706;
+}
+
+.daw-funnel-fill.is-sidi {
+    background-color: #1b6b3a;
+}
+
+/* KK List */
+.daw-kk-list {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #2e2420;
+}
+
+.daw-kk-item {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--daw-border-soft);
+    background-color: var(--daw-surface-warm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.daw-kk-item strong {
+    display: block;
+    font-size: 13.5px;
+    color: #2e2420;
+}
+
+.daw-kk-item span {
+    font-size: 12px;
+    color: var(--daw-muted);
+}
+
+.daw-kk-footer-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    margin: 4px auto 0;
+    padding: 0 20px 18px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--daw-muted);
+    opacity: 0.72;
+}
+
+.daw-kk-footer-info svg {
+    flex-shrink: 0;
+}
+
+.daw-empty {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--daw-muted);
+    margin: 0;
+}
+
+/* Akun Saya Forms */
+.daw-account-forms {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 8px;
+}
+
+.daw-account-card {
+    border: 1px solid var(--daw-border-soft);
+    border-radius: 12px;
+    background-color: var(--daw-surface-warm);
+    overflow: hidden;
+}
+
+.daw-account-card-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+

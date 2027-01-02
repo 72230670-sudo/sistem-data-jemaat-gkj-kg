@@ -1,418 +1,22 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import GkjLogo from '../../components/common/GkjLogo.jsx';
 import { supabase } from '../../lib/supabaseClient';
 import './DashboardAdminWilayah.css';
-
-const NAMA_BULAN = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-];
-
-const ALLOWED_WILAYAH_STATUS = ['Aktif', 'Pasif', 'Tidak Aktif', 'Simpatisan'];
-const FOTO_BUCKET = 'jemaat-foto';
-const MAX_FOTO_BYTES = 2 * 1024 * 1024;
-const ALLOWED_FOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-
-const ICON_PATHS = {
-    info: 'M12 11v6M12 7h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
-};
-
-const PHOTO_MIME_TO_EXT = {
-    'image/jpeg': 'jpg',
-    'image/png': 'png',
-    'image/webp': 'webp',
-};
-
-function resolveMemberPhotoUrl(row) {
-    if (!row) return '';
-    if (row.foto_url && /^https?:\/\//i.test(row.foto_url)) return row.foto_url;
-    const rawPath = row.foto_path || row.foto || row.foto_url || '';
-    if (!rawPath) return '';
-    if (/^https?:\/\//i.test(rawPath)) return rawPath;
-    const { data } = supabase.storage.from(FOTO_BUCKET).getPublicUrl(rawPath);
-    return data?.publicUrl || '';
-}
-
-function extractStoragePhotoPath(row) {
-    if (!row) return '';
-    if (row.foto_path) return String(row.foto_path);
-    if (row.foto && !/^https?:\/\//i.test(String(row.foto))) return String(row.foto);
-    return '';
-}
-
-function SaveConfirmModal({ open, mode, payload, onCancel, onConfirm, busy }) {
-    if (!open) return null;
-    return (
-        <div className="daw-modal-backdrop" role="dialog" aria-modal="true" aria-label="Konfirmasi Simpan Data Jemaat">
-            <div className="daw-modal daw-modal--sm">
-                <div className="daw-modal-head">
-                    <h3>{mode === 'edit' ? 'Konfirmasi Perubahan Data Jemaat' : 'Konfirmasi Tambah Data Jemaat'}</h3>
-                    <button type="button" className="daw-icon-btn" onClick={onCancel} disabled={busy} aria-label="Tutup">×</button>
-                </div>
-                <div className="daw-modal-body">
-                    <p className="daw-muted">
-                        Pastikan data berikut sudah sesuai sebelum disimpan ke database:
-                    </p>
-                    <div className="daw-detail-grid" style={{ marginTop: 12 }}>
-                        <div><strong>Nama Lengkap:</strong> {payload?.nama_lengkap || '-'}</div>
-                        <div><strong>NIK:</strong> {payload?.nik || '-'}</div>
-                        <div><strong>No. KK:</strong> {payload?.no_kk || '-'}</div>
-                        <div><strong>Wilayah:</strong> {payload?.id_wil ?? '-'}</div>
-                    </div>
-                </div>
-                <div className="daw-modal-foot">
-                    <button type="button" className="daw-btn daw-btn--ghost" onClick={onCancel} disabled={busy}>Batal</button>
-                    <button type="button" className="daw-btn daw-btn--primary" onClick={onConfirm} disabled={busy}>
-                        {busy ? 'Menyimpan...' : 'Ya, Simpan Data'}
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
-}
+import { EDIT_JEMAAT_TABS, EMPTY_JEMAAT_FORM, JEMAAT_TABS, NAMA_BULAN } from '../../features/adminWilayah/constants/adminWilayahConstants';
+import { buildWaUrl, formatTanggalIndo, isAdminWilayahRole, maskIdentifier, normalizeRole, parseDateParts, suggestNextKkNumber, suggestNextNik, validateFotoFile } from '../../features/adminWilayah/utils/adminWilayahHelpers';
+import Icon from '../../features/adminWilayah/components/AdminWilayahIcon';
+import { ColumnBarChart, DonutChart, SakramenBreakdownCard } from '../../features/adminWilayah/components/WilayahCharts';
+import { uploadMemberPhoto } from '../../services/adminWilayah/storageService';
+import { createJemaatWithGerejawi, deleteJemaatInWilayah, deleteKeluargaByNoKk, fetchJemaatByWilayah as fetchJemaatByWilayahService, updateAccountProfile, updateJemaatWithGerejawi, upsertKeluarga } from '../../services/adminWilayah/jemaatService';
 
 
-function normalizeRole(role) {
-    return String(role || '')
-        .trim()
-        .replace(/([a-z])([A-Z])/g, '$1_$2')
-        .toLowerCase();
-}
 
-function isAdminWilayahRole(role) {
-    const r = normalizeRole(role);
-    return r === 'admin_wilayah' || r === 'adminwilayah';
-}
 
-function isSuperAdminRole(role) {
-    const r = normalizeRole(role);
-    return r === 'super_admin' || r === 'superadmin';
-}
 
-function parseDateParts(dateStr) {
-    if (!dateStr) return null;
-    const parts = String(dateStr).split('-');
-    if (parts.length < 3) return null;
-    const year = parseInt(parts[0], 10);
-    const month = parseInt(parts[1], 10);
-    const day = parseInt(parts[2], 10);
-    if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day)) return null;
-    return { year, month, day };
-}
 
-function formatTanggalIndo(dateStr) {
-    const p = parseDateParts(dateStr);
-    if (!p) return '-';
-    return `${p.day} ${NAMA_BULAN[p.month - 1] || p.month} ${p.year}`;
-}
 
-function maskIdentifier(val, enabled) {
-    const raw = String(val || '');
-    if (!enabled || raw.length <= 4) return raw || '-';
-    return `•••${raw.slice(-4)}`;
-}
 
-function validateFotoFile(file) {
-    if (!file) return null;
-    if (!ALLOWED_FOTO_TYPES.has(file.type)) {
-        return 'Format foto harus JPG, PNG, atau WEBP.';
-    }
-    if (file.size > MAX_FOTO_BYTES) {
-        return 'Ukuran foto maksimal 2 MB.';
-    }
-    return null;
-}
-
-function suggestNextKkNumber(existingKkList, idWil) {
-    const validNos = (existingKkList || [])
-        .map((k) => String(k?.no_kk || '').trim())
-        .filter((n) => n && n !== '-');
-
-    if (validNos.length === 0) {
-        const fallback = idWil ? `W${idWil}-0001` : 'KK-0001';
-        return { last: '-', next: fallback };
-    }
-
-    const prefixed = validNos
-        .map((n) => {
-            const m = n.match(/^(.*?)(\d+)$/);
-            if (!m) return null;
-            return { prefix: m[1], digits: m[2], num: parseInt(m[2], 10) };
-        })
-        .filter(Boolean);
-
-    if (prefixed.length > 0) {
-        prefixed.sort((a, b) => b.num - a.num);
-        const top = prefixed[0];
-        const nextNum = String(top.num + 1).padStart(top.digits.length, '0');
-        return {
-            last: top.prefix + top.digits,
-            next: `${top.prefix}${nextNum}`,
-        };
-    }
-
-    return { last: validNos[0], next: `${validNos[0]}-1` };
-}
-
-function suggestNextNik(jemaatList) {
-    const nums = (jemaatList || [])
-        .map((j) => String(j?.nik || '').replace(/\D/g, ''))
-        .filter((n) => n.length >= 6);
-
-    if (nums.length === 0) return { last: '-', next: '2026010001' };
-    nums.sort((a, b) => (BigInt(b) > BigInt(a) ? 1 : -1));
-    const last = nums[0];
-    const next = (BigInt(last) + 1n).toString().padStart(last.length, '0');
-    return { last, next };
-}
-
-function Icon({ name, size = 16 }) {
-    return (
-        <svg
-            width={size}
-            height={size}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-        >
-            <path d={ICON_PATHS[name] || ICON_PATHS.info} />
-        </svg>
-    );
-}
-
-function normalizeWaPhone(rawPhone) {
-    if (!rawPhone) return '';
-    const digits = String(rawPhone).replace(/\D/g, '');
-    if (!digits) return '';
-    if (digits.startsWith('62')) return digits;
-    if (digits.startsWith('0')) return `62${digits.slice(1)}`;
-    return `62${digits}`;
-}
-
-function buildWaUrl(phone, message) {
-    const waPhone = normalizeWaPhone(phone);
-    const encoded = encodeURIComponent(message);
-    return waPhone
-        ? `https://wa.me/${waPhone}?text=${encoded}`
-        : `https://wa.me/?text=${encoded}`;
-}
-
-function DonutChart({ title, subtitle, totalLabel, totalRef, segments }) {
-    const segSum = segments.reduce((sum, s) => sum + Math.max(0, Number(s.value) || 0), 0);
-    const denom = typeof totalRef === 'number' && Number.isFinite(totalRef) && totalRef > 0
-        ? totalRef
-        : segSum;
-    const centerValue = typeof totalRef === 'number' && Number.isFinite(totalRef)
-        ? Math.max(0, totalRef)
-        : segSum;
-
-    const radius = 52;
-    const circumference = 2 * Math.PI * radius;
-    let offset = 0;
-
-    return (
-        <article className="daw-chart-card">
-            <header className="daw-chart-head">
-                <h4>{title}</h4>
-                <span>{subtitle}</span>
-            </header>
-
-            <div className="daw-donut-body">
-                <svg width="144" height="144" viewBox="0 0 144 144" aria-label={title}>
-                    <circle cx="72" cy="72" r={radius} fill="none" stroke="#ece6dc" strokeWidth="18" />
-                    {denom > 0 && segments.map((seg) => {
-                        const val = Math.max(0, Number(seg.value) || 0);
-                        const dash = (val / denom) * circumference;
-                        const el = (
-                            <circle
-                                key={seg.label}
-                                cx="72"
-                                cy="72"
-                                r={radius}
-                                fill="none"
-                                stroke={seg.color}
-                                strokeWidth="18"
-                                strokeDasharray={`${dash} ${circumference}`}
-                                strokeDashoffset={-offset}
-                                transform="rotate(-90 72 72)"
-                            />
-                        );
-                        offset += dash;
-                        return el;
-                    })}
-                    <text x="72" y="68" textAnchor="middle" className="daw-donut-total">{centerValue}</text>
-                    <text x="72" y="86" textAnchor="middle" className="daw-donut-sub">{totalLabel}</text>
-                </svg>
-
-                <div className="daw-legend">
-                    {segments.map((seg) => {
-                        const val = Math.max(0, Number(seg.value) || 0);
-                        const pct = denom > 0 ? Math.round((val / denom) * 100) : 0;
-                        return (
-                            <div className="daw-legend-row" key={seg.label}>
-                                <span className="daw-legend-dot" style={{ backgroundColor: seg.color }} />
-                                <span className="daw-legend-label">{seg.label}</span>
-                                <strong className="daw-legend-val">{val} ({pct}%)</strong>
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
-        </article>
-    );
-}
-
-function ColumnBarChart({ title, subtitle, items, totalRef }) {
-    const sumItems = items.reduce((sum, i) => sum + Math.max(0, Number(i.value) || 0), 0);
-    const denom = typeof totalRef === 'number' && Number.isFinite(totalRef) && totalRef > 0
-        ? totalRef
-        : sumItems;
-
-    return (
-        <article className="daw-chart-card">
-            <header className="daw-chart-head">
-                <h4>{title}</h4>
-                <span>{subtitle}</span>
-            </header>
-
-            <div
-                className="daw-col-grid"
-                style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
-            >
-                {items.map((item) => {
-                    const val = Math.max(0, Number(item.value) || 0);
-                    const ratio = denom > 0 ? val / denom : 0;
-                    const pct = Math.round(ratio * 100);
-                    const heightPct = Math.min(100, Math.max(0, ratio * 100));
-
-                    return (
-                        <div className="daw-col-item" key={item.label}>
-                            <span className="daw-col-val">
-                                {val} {denom > 0 ? `(${pct}%)` : ''}
-                            </span>
-                            <div className="daw-col-track">
-                                <div
-                                    className="daw-col-fill"
-                                    style={{
-                                        height: `${heightPct}%`,
-                                        backgroundColor: item.color,
-                                    }}
-                                />
-                            </div>
-                            <span className="daw-col-label">{item.label}</span>
-                        </div>
-                    );
-                })}
-            </div>
-        </article>
-    );
-}
-
-function SakramenBreakdownCard({ total, belum, baptisSaja, sidi }) {
-    const denom = Math.max(0, Number(total) || 0);
-    const vBelum = Math.max(0, Number(belum) || 0);
-    const vBaptis = Math.max(0, Number(baptisSaja) || 0);
-    const vSidi = Math.max(0, Number(sidi) || 0);
-    const totalBaptis = vBaptis + vSidi;
-
-    const toPct = (n) => (denom > 0 ? Math.round((n / denom) * 100) : 0);
-    const toWidthPct = (n) => (denom > 0 ? Math.min(100, Math.max(0, (n / denom) * 100)) : 0);
-
-    const segments = [
-        { label: 'Baptis & Sidi', value: vSidi, color: '#1b6b3a' },
-        { label: 'Baptis (Blm Sidi)', value: vBaptis, color: '#d97706' },
-        { label: 'Belum Baptis', value: vBelum, color: '#9ca3af' },
-    ];
-
-    return (
-        <article className="daw-chart-card">
-            <header className="daw-chart-head">
-                <h4>Status Baptis &amp; Sidi</h4>
-                <span>Sebaran eksklusif {denom} jiwa (total sama dengan jemaat wilayah)</span>
-            </header>
-
-            <div className="daw-stack-wrap">
-                <div className="daw-stack-bar" role="img" aria-label="Sebaran Status Baptis dan Sidi">
-                    {segments.map((seg) => (
-                        <div
-                            key={seg.label}
-                            className="daw-stack-seg"
-                            style={{
-                                width: `${toWidthPct(seg.value)}%`,
-                                backgroundColor: seg.color,
-                            }}
-                            title={`${seg.label}: ${seg.value} (${toPct(seg.value)}%)`}
-                        />
-                    ))}
-                </div>
-
-                <div className="daw-stack-legend">
-                    {segments.map((seg) => (
-                        <div className="daw-stack-item" key={seg.label}>
-                            <span className="daw-legend-dot" style={{ backgroundColor: seg.color }} />
-                            <span>{seg.label}</span>
-                            <strong>{seg.value} ({toPct(seg.value)}%)</strong>
-                        </div>
-                    ))}
-                </div>
-
-                <div className="daw-funnel-metrics">
-                    <div className="daw-funnel-row">
-                        <span>Kumulatif Sudah Baptis (syarat Sidi)</span>
-                        <strong>{totalBaptis} / {denom} ({toPct(totalBaptis)}%)</strong>
-                    </div>
-                    <div className="daw-funnel-track">
-                        <div
-                            className="daw-funnel-fill is-baptis"
-                            style={{ width: `${toWidthPct(totalBaptis)}%` }}
-                        />
-                    </div>
-
-                    <div className="daw-funnel-row">
-                        <span>Kumulatif Sudah Sidi</span>
-                        <strong>{vSidi} / {denom} ({toPct(vSidi)}%)</strong>
-                    </div>
-                    <div className="daw-funnel-track">
-                        <div
-                            className="daw-funnel-fill is-sidi"
-                            style={{ width: `${toWidthPct(vSidi)}%` }}
-                        />
-                    </div>
-                </div>
-            </div>
-        </article>
-    );
-}
-
-const JEMAAT_TABS = ['Identitas', 'Keluarga', 'Gerejawi', 'Pendidikan, Kerja & Bakat'];
-const EDIT_JEMAAT_TABS = ['Identitas', 'Keluarga & Status', 'Gerejawi'];
-
-const EMPTY_JEMAAT_FORM = {
-    nik: '',
-    no_kk: '',
-    hubungan_kk: 'Anggota Keluarga',
-    nama_lengkap: '',
-    jenis_kelamin: 'Laki-laki',
-    tmpt_lhr: '',
-    tgl_lhr: '',
-    gol_darah: '',
-    no_hp: '',
-    status_jemaat: 'Aktif',
-    status_baptis: false,
-    tgl_baptis: '',
-    status_sidi: false,
-    tgl_sidi: '',
-    tgl_pernikahan: '',
-    pendidikan: '',
-    pekerjaan: '',
-    bakat_minat: '',
-    fotoFile: null,
-};
 
 export default function DashboardAdminWilayah() {
     const navigate = useNavigate();
@@ -527,86 +131,16 @@ export default function DashboardAdminWilayah() {
         return () => clearTimeout(t);
     }, [notice]);
 
-    const uploadFotoJemaat = useCallback(async (file, nik) => {
-        if (!file) return null;
-        const validationErr = validateFotoFile(file);
-        if (validationErr) {
-            throw new Error(validationErr);
-        }
-
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const path = `wilayah/${nik}-${Date.now()}.${ext || 'jpg'}`;
-
-        const { error: upErr } = await supabase.storage
-            .from(FOTO_BUCKET)
-            .upload(path, file, { upsert: true, contentType: file.type });
-
-        if (upErr) {
-            throw new Error(`Gagal mengunggah foto ke Storage: ${upErr.message}`);
-        }
-
-        const { data } = supabase.storage.from(FOTO_BUCKET).getPublicUrl(path);
-        if (!data?.publicUrl) {
-            throw new Error('URL publik foto tidak tersedia setelah unggah.');
-        }
-        return data.publicUrl;
-    }, []);
-
+    const uploadFotoJemaat = useCallback((file, nik) => uploadMemberPhoto(file, nik), []);
     const fetchJemaatByWilayah = useCallback(async (idWil) => {
-        const { data, error } = await supabase
-            .from('jemaat')
-            .select(`
-                nik, id_wil, no_kk, id_user, nama_lengkap, jenis_kelamin,
-                tmpt_lhr, tgl_lhr, gol_darah, no_hp, status_jemaat, foto,
-                keluarga!jemaat_no_kk_fkey (nama_kepala_keluarga, alamat, rt, rw),
-                gerejawi!gerejawi_nik_fkey (status_baptis, tgl_baptis, status_sidi, tgl_sidi, status_pernikahan, tgl_pernikahan, status_keaktifan)
-            `)
-            .eq('id_wil', idWil)
-            .order('nama_lengkap', { ascending: true });
-
+        const result = await fetchJemaatByWilayahService(idWil);
         if (!mountedRef.current) return;
-        if (error) {
-            setErrorMsg(`Gagal memuat data wilayah: ${error.message}`);
-            setJemaatList([]);
-            return;
+        if (result.errorMsg) {
+            setErrorMsg(result.errorMsg);
         }
-
-        const rows = data || [];
-        const hasEmbeddedGerejawi = rows.some((r) => {
-            const g = Array.isArray(r.gerejawi) ? r.gerejawi[0] : r.gerejawi;
-            return g && (
-                g.status_baptis !== undefined ||
-                g.status_sidi !== undefined ||
-                g.tgl_pernikahan !== undefined
-            );
-        });
-
-        if (!hasEmbeddedGerejawi && rows.length > 0) {
-            const nikList = rows.map((r) => r.nik).filter(Boolean);
-            const { data: gerejawiRows, error: gErr } = await supabase
-                .from('gerejawi')
-                .select('nik, status_baptis, tgl_baptis, status_sidi, tgl_sidi, status_pernikahan, tgl_pernikahan, status_keaktifan')
-                .in('nik', nikList);
-
-            if (!mountedRef.current) return;
-            if (gErr) {
-                setErrorMsg(`Data jemaat terbaca, tetapi gerejawi gagal dimuat: ${gErr.message}`);
-                setJemaatList(rows);
-                return;
-            }
-
-            const allowedNik = new Set(nikList);
-            const byNik = new Map(
-                (gerejawiRows || [])
-                    .filter((g) => allowedNik.has(g.nik))
-                    .map((g) => [g.nik, g])
-            );
-            setJemaatList(rows.map((r) => ({ ...r, gerejawi: byNik.get(r.nik) || null })));
-            return;
-        }
-
-        setJemaatList(rows);
+        setJemaatList(result.rows);
     }, []);
+
 
     const checkUserAndFetchData = useCallback(async () => {
         const seq = ++fetchSeqRef.current;
@@ -1128,18 +662,13 @@ export default function DashboardAdminWilayah() {
 
         setSavingKk(true);
         setErrorMsg('');
-        const { error } = await supabase
-            .from('keluarga')
-            .upsert(
-                {
-                    no_kk: cleanKk,
-                    nama_kepala_keluarga: newKkForm.nama_kepala_keluarga.trim(),
-                    alamat: newKkForm.alamat.trim() || '-',
-                    rt: newKkForm.rt.trim() || null,
-                    rw: newKkForm.rw.trim() || null,
-                },
-                { onConflict: 'no_kk' }
-            );
+        const { error } = await upsertKeluarga({
+            no_kk: cleanKk,
+            nama_kepala_keluarga: newKkForm.nama_kepala_keluarga.trim(),
+            alamat: newKkForm.alamat.trim() || '-',
+            rt: newKkForm.rt.trim() || null,
+            rw: newKkForm.rw.trim() || null,
+        });
         setSavingKk(false);
 
         if (error) {
@@ -1168,7 +697,7 @@ export default function DashboardAdminWilayah() {
         }
 
         setSavingKk(true);
-        const { error } = await supabase.from('keluarga').delete().eq('no_kk', target.no_kk);
+        const { error } = await deleteKeluargaByNoKk(target.no_kk);
         setSavingKk(false);
         if (error) {
             setErrorMsg(`Gagal menghapus KK ${target.no_kk}: ${error.message}`);
@@ -1214,10 +743,12 @@ export default function DashboardAdminWilayah() {
 
         try {
             const fotoUrl = await uploadFotoJemaat(newJemaat.fotoFile, cleanNik);
+            const statusAman = ALLOWED_WILAYAH_STATUS.includes(newJemaat.status_jemaat)
+                ? newJemaat.status_jemaat
+                : 'Aktif';
 
-            const { error: jErr } = await supabase
-                .from('jemaat')
-                .insert({
+            await createJemaatWithGerejawi({
+                jemaatPayload: {
                     nik: cleanNik,
                     id_wil: adminWilayah.id_wil,
                     no_kk: cleanKk,
@@ -1227,27 +758,18 @@ export default function DashboardAdminWilayah() {
                     tgl_lhr: newJemaat.tgl_lhr || null,
                     gol_darah: newJemaat.gol_darah || null,
                     no_hp: newJemaat.no_hp.trim() || null,
-                    status_jemaat: ALLOWED_WILAYAH_STATUS.includes(newJemaat.status_jemaat)
-                        ? newJemaat.status_jemaat
-                        : 'Aktif',
+                    status_jemaat: statusAman,
                     foto: fotoUrl,
-                });
-            if (jErr) throw new Error(`Gagal menambah jemaat: ${jErr.message}`);
-
-            const { error: gErr } = await supabase
-                .from('gerejawi')
-                .upsert(
-                    {
-                        nik: cleanNik,
-                        status_baptis: Boolean(newJemaat.status_baptis),
-                        tgl_baptis: newJemaat.tgl_baptis || null,
-                        status_sidi: Boolean(newJemaat.status_sidi),
-                        tgl_sidi: newJemaat.tgl_sidi || null,
-                        tgl_pernikahan: newJemaat.tgl_pernikahan || null,
-                    },
-                    { onConflict: 'nik' }
-                );
-            if (gErr) throw new Error(`Data jemaat tersimpan, tetapi gerejawi gagal: ${gErr.message}`);
+                },
+                gerejawiPayload: {
+                    nik: cleanNik,
+                    status_baptis: Boolean(newJemaat.status_baptis),
+                    tgl_baptis: newJemaat.tgl_baptis || null,
+                    status_sidi: Boolean(newJemaat.status_sidi),
+                    tgl_sidi: newJemaat.tgl_sidi || null,
+                    tgl_pernikahan: newJemaat.tgl_pernikahan || null,
+                },
+            });
 
             await fetchJemaatByWilayah(adminWilayah.id_wil);
             setNewJemaat(EMPTY_JEMAAT_FORM);
@@ -1317,32 +839,23 @@ export default function DashboardAdminWilayah() {
             }
         }
 
-        const { error } = await supabase
-            .from('jemaat')
-            .update({
-                nama_lengkap: editingJemaat.nama_lengkap,
-                jenis_kelamin: editingJemaat.jenis_kelamin,
-                no_kk: editingJemaat.no_kk || null,
-                tmpt_lhr: editingJemaat.tmpt_lhr || null,
-                tgl_lhr: editingJemaat.tgl_lhr || null,
-                gol_darah: editingJemaat.gol_darah || null,
-                status_jemaat: statusAman,
-                no_hp: editingJemaat.no_hp || null,
-                foto: fotoFinal,
-            })
-            .eq('nik', editingJemaat.nik)
-            .eq('id_wil', adminWilayah.id_wil);
-        setSaving(false);
-
-        if (error) {
-            setErrorMsg(`Gagal memperbarui data: ${error.message}`);
-            return;
-        }
-
-        const { error: gErr } = await supabase
-            .from('gerejawi')
-            .upsert(
-                {
+        let updateResult;
+        try {
+            updateResult = await updateJemaatWithGerejawi({
+                nik: editingJemaat.nik,
+                idWil: adminWilayah.id_wil,
+                jemaatPayload: {
+                    nama_lengkap: editingJemaat.nama_lengkap,
+                    jenis_kelamin: editingJemaat.jenis_kelamin,
+                    no_kk: editingJemaat.no_kk || null,
+                    tmpt_lhr: editingJemaat.tmpt_lhr || null,
+                    tgl_lhr: editingJemaat.tgl_lhr || null,
+                    gol_darah: editingJemaat.gol_darah || null,
+                    status_jemaat: statusAman,
+                    no_hp: editingJemaat.no_hp || null,
+                    foto: fotoFinal,
+                },
+                gerejawiPayload: {
                     nik: editingJemaat.nik,
                     status_baptis: Boolean(editingJemaat.status_baptis),
                     tgl_baptis: editingJemaat.tgl_baptis || null,
@@ -1350,10 +863,16 @@ export default function DashboardAdminWilayah() {
                     tgl_sidi: editingJemaat.tgl_sidi || null,
                     tgl_pernikahan: editingJemaat.tgl_pernikahan || null,
                 },
-                { onConflict: 'nik' }
-            );
-        if (gErr) {
-            setErrorMsg(`Biodata tersimpan, tetapi gerejawi gagal diperbarui: ${gErr.message}`);
+            });
+        } catch (err) {
+            setSaving(false);
+            setErrorMsg(`Gagal memperbarui data: ${err?.message || 'Terjadi kesalahan.'}`);
+            return;
+        }
+        setSaving(false);
+
+        if (updateResult?.gerejawiError) {
+            setErrorMsg(`Biodata tersimpan, tetapi gerejawi gagal diperbarui: ${updateResult.gerejawiError}`);
         }
 
         await fetchJemaatByWilayah(adminWilayah.id_wil);
@@ -1383,11 +902,7 @@ export default function DashboardAdminWilayah() {
 
         setDeleting(true);
         setErrorMsg('');
-        const { error } = await supabase
-            .from('jemaat')
-            .delete()
-            .eq('nik', target.nik)
-            .eq('id_wil', adminWilayah.id_wil);
+        const { error } = await deleteJemaatInWilayah(target.nik, adminWilayah.id_wil);
         setDeleting(false);
 
         if (error) {
@@ -1407,10 +922,7 @@ export default function DashboardAdminWilayah() {
         setSavingAccount(true);
         setErrorMsg('');
 
-        const { error } = await supabase
-            .from('profiles')
-            .update({ nama_lengkap: accountForm.nama_lengkap.trim() })
-            .eq('id', currentUserId);
+        const { error } = await updateAccountProfile(currentUserId, accountForm.nama_lengkap.trim());
         setSavingAccount(false);
 
         if (error) {
@@ -3054,3 +2566,8 @@ export default function DashboardAdminWilayah() {
         </div>
     );
 }
+
+
+
+
+
