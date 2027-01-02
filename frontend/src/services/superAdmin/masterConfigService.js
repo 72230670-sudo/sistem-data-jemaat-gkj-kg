@@ -1,5 +1,5 @@
-import { supabase } from '../lib/supabaseClient';
-import { TABLES } from '../features/superAdmin/constants/superAdminConstants';
+﻿import { supabase } from '../../lib/supabaseClient';
+import { TABLES } from '../../features/superAdmin/constants/superAdminConstants';
 
 function assertNonEmpty(value, fieldName) {
     if (value === null || value === undefined || String(value).trim() === '') {
@@ -102,3 +102,4 @@ export async function setWilayahActive({ idWil, isActive }) {
 
     if (error) throw error;
 }
+

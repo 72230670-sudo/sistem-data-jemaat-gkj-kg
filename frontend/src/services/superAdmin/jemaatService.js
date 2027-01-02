@@ -1,17 +1,17 @@
-﻿import { supabase } from '../lib/supabaseClient';
+﻿import { supabase } from '../../lib/supabaseClient';
 import {
     CHILD_ALLOWED_COLS,
     DEFAULT_WILAYAH_1_TO_6,
     FAMILY_ALLOWED_COLS,
     MEMBER_ALLOWED_COLS,
     TABLES,
-} from '../features/superAdmin/constants/superAdminConstants';
-import { mergeWilayahList } from '../features/superAdmin/utils/superAdminStats';
+} from '../../features/superAdmin/constants/superAdminConstants';
+import { mergeWilayahList } from '../../features/superAdmin/utils/superAdminStats';
 import {
     removeJemaatPhoto,
     resolvePhotoDisplayUrl,
     uploadJemaatPhoto,
-} from './superAdminStorageService';
+} from './storageService';
 
 export function pickAllowed(obj, allowedSet) {
     if (!obj || typeof obj !== 'object') return {};
@@ -284,3 +284,4 @@ export const keluargaService = {
         if (error) throw error;
     },
 };
+

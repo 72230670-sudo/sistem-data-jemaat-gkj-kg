@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
-import { resolvePhotoDisplayUrl } from '../../../services/superAdminStorageService';
+import { resolvePhotoDisplayUrl } from '../../../services/superAdmin/storageService';
 import { buildWhatsAppUrl, calculateAge, formatIndonesianDate, getAgeCategoryLabel, getInitials, maskId } from '../utils/superAdminHelpers';
 import { isFlagTrue } from '../utils/superAdminStats';
 
@@ -135,3 +135,4 @@ export default function MemberDetailModal({ member, families, maskIds, onClose, 
         </div>
     );
 }
+

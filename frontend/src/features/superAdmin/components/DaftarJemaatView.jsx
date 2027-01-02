@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { resolvePhotoDisplayUrl } from '../../../services/superAdminStorageService';
+﻿import { useMemo, useState } from 'react';
+import { resolvePhotoDisplayUrl } from '../../../services/superAdmin/storageService';
 import { calculateAge, formatIndonesianDate, getInitials, maskId } from '../utils/superAdminHelpers';
 import { isFlagTrue } from '../utils/superAdminStats';
 
@@ -76,3 +76,4 @@ export default function DaftarJemaatView({ data, wilayahOptions, maskIds, onAddJ
         </section>
     );
 }
+

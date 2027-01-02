@@ -1,9 +1,9 @@
-﻿import { supabase } from '../lib/supabaseClient';
+﻿import { supabase } from '../../lib/supabaseClient';
 import {
     PHOTO_BUCKET,
     PHOTO_MAX_BYTES,
     PHOTO_MIME_TO_EXT,
-} from '../features/superAdmin/constants/superAdminConstants';
+} from '../../features/superAdmin/constants/superAdminConstants';
 
 export function resolvePhotoDisplayUrl(row) {
     const direct = String(row?.foto_url || '').trim();

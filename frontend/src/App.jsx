@@ -1,7 +1,7 @@
-import React from 'react';
+﻿import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './components/landing/LandingPage';
-import Login from './pages/Auth/Login';
+import Login from './pages/auth/Login';
 import DashboardAdminSuper from './pages/superAdmin/DashboardAdminSuper';
 import DashboardAdminWilayah from './pages/adminWilayah/DashboardAdminWilayah';
 import DashboardJemaat from './pages/jemaat/DashboardJemaat';
@@ -22,3 +22,4 @@ function App() {
 }
 
 export default App;
+
