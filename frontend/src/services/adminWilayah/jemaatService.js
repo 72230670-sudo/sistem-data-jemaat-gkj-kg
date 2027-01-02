@@ -58,3 +58,22 @@ export async function fetchJemaatByWilayah(idWil) {
 
     return { rows, errorMsg: '', isFatal: false };
 }
+
+export async function deleteKeluargaByNoKk(noKk) {
+    const { error } = await supabase
+        .from('keluarga')
+        .delete()
+        .eq('no_kk', noKk);
+
+    return { error: error || null };
+}
+
+export async function deleteJemaatInWilayah(nik, idWil) {
+    const { error } = await supabase
+        .from('jemaat')
+        .delete()
+        .eq('nik', nik)
+        .eq('id_wil', idWil);
+
+    return { error: error || null };
+}

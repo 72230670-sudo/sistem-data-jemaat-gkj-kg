@@ -8,7 +8,7 @@ import { buildWaUrl, formatTanggalIndo, isAdminWilayahRole, maskIdentifier, norm
 import Icon from '../../features/adminWilayah/components/AdminWilayahIcon';
 import { ColumnBarChart, DonutChart, SakramenBreakdownCard } from '../../features/adminWilayah/components/WilayahCharts';
 import { uploadMemberPhoto } from '../../services/adminWilayah/storageService';
-import { fetchJemaatByWilayah as fetchJemaatByWilayahService } from '../../services/adminWilayah/jemaatService';
+import { deleteJemaatInWilayah, deleteKeluargaByNoKk, fetchJemaatByWilayah as fetchJemaatByWilayahService } from '../../services/adminWilayah/jemaatService';
 
 
 
@@ -702,7 +702,7 @@ export default function DashboardAdminWilayah() {
         }
 
         setSavingKk(true);
-        const { error } = await supabase.from('keluarga').delete().eq('no_kk', target.no_kk);
+        const { error } = await deleteKeluargaByNoKk(target.no_kk);
         setSavingKk(false);
         if (error) {
             setErrorMsg(`Gagal menghapus KK ${target.no_kk}: ${error.message}`);
@@ -917,11 +917,7 @@ export default function DashboardAdminWilayah() {
 
         setDeleting(true);
         setErrorMsg('');
-        const { error } = await supabase
-            .from('jemaat')
-            .delete()
-            .eq('nik', target.nik)
-            .eq('id_wil', adminWilayah.id_wil);
+        const { error } = await deleteJemaatInWilayah(target.nik, adminWilayah.id_wil);
         setDeleting(false);
 
         if (error) {
