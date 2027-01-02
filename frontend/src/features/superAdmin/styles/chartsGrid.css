@@ -1,0 +1,246 @@
+﻿/* Charts 2x2 + 1 full span (5 grafik) */
+.sas-charts-grid {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.sas-chart-span-full {
+    grid-column: 1 / -1;
+}
+
+.sas-chart-card {
+    background-color: var(--sas-surface-warm);
+    border: 1px solid var(--sas-border);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.sas-chart-head {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--sas-border-soft);
+}
+
+.sas-chart-head h4 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.sas-chart-head span {
+    font-size: 11.5px;
+    color: var(--sas-muted);
+}
+
+.sas-donut-body {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.sas-donut-total {
+    font-size: 21px;
+    font-weight: 800;
+    fill: var(--sas-text);
+}
+
+.sas-donut-sub {
+    font-size: 10.5px;
+    fill: var(--sas-muted);
+}
+
+.sas-legend {
+    flex: 1;
+    min-width: 170px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sas-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+}
+
+.sas-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.sas-legend-val {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.sas-col-grid {
+    display: grid;
+    gap: 8px;
+    align-items: end;
+    padding-top: 6px;
+}
+
+.sas-col-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.sas-col-val {
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.sas-col-track {
+    position: relative;
+    width: 100%;
+    max-width: 64px;
+    height: 144px;
+    background-color: var(--sas-surface-muted);
+    border: 1px solid var(--sas-border-soft);
+    border-radius: 8px 8px 4px 4px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.sas-col-avg-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1.5px dashed rgba(26, 28, 26, 0.36);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.sas-col-fill {
+    width: 100%;
+    border-radius: 6px 6px 0 0;
+    position: relative;
+    z-index: 1;
+}
+
+.sas-col-label {
+    font-size: 11px;
+    line-height: 1.25;
+    color: var(--sas-muted);
+    text-align: center;
+    word-break: break-word;
+}
+
+/* Stacked Bar + Funnel Progress */
+.sas-stack-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sas-stack-bar {
+    display: flex;
+    width: 100%;
+    height: 26px;
+    border-radius: 999px;
+    overflow: hidden;
+    background-color: var(--sas-surface-muted);
+    border: 1px solid var(--sas-border);
+}
+
+.sas-stack-seg {
+    height: 100%;
+}
+
+.sas-stack-legend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    font-size: 12px;
+}
+
+.sas-stack-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.sas-stack-item strong {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.sas-funnel-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--sas-border-soft);
+    font-size: 12px;
+}
+
+.sas-funnel-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sas-funnel-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--sas-surface-muted);
+    overflow: hidden;
+}
+
+.sas-funnel-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.sas-funnel-fill.is-baptis {
+    background-color: #d97706;
+}
+
+.sas-funnel-fill.is-sidi {
+    background-color: #1b6b3a;
+}
+
+/* KK List */
+.sas-kk-list {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sas-kk-item {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--sas-border-soft);
+    background-color: var(--sas-surface-warm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+}
+
+.sas-kk-item strong {
+    display: block;
+    font-size: 13.5px;
+}
+
+.sas-kk-item span {
+    font-size: 12px;
+    color: var(--sas-muted);
+}
+

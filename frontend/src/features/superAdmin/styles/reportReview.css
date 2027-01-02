@@ -1,0 +1,108 @@
+﻿/* Report Review Modal */
+.sas-review-card {
+    max-width: 980px;
+    max-height: 92vh;
+}
+
+.sas-review-sheet {
+    gap: 18px;
+    background-color: #ffffff;
+}
+
+.sas-report-kop {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--sas-primary);
+}
+
+.sas-report-kop h2 {
+    margin: 2px 0 4px;
+    font-size: 19px;
+}
+
+.sas-report-kop p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--sas-muted);
+}
+
+.sas-report-section h4 {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    color: var(--sas-primary-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.sas-report-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.sas-report-kpi-row>div {
+    border: 1px solid var(--sas-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background-color: var(--sas-surface-warm);
+}
+
+.sas-report-kpi-row span {
+    display: block;
+    font-size: 11px;
+    color: var(--sas-muted);
+}
+
+.sas-report-kpi-row strong {
+    font-size: 16px;
+}
+
+.sas-report-bullets {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    line-height: 1.5;
+}
+
+.sas-charts-grid--compact {
+    padding: 0;
+    gap: 12px;
+}
+
+.sas-textarea {
+    width: 100%;
+    border: 1px solid var(--sas-border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 12.5px;
+}
+
+.sas-recorded-text {
+    display: none;
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.sas-sign-grid {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    text-align: center;
+    font-size: 12.5px;
+}
+
+.sas-sign-grid strong {
+    display: block;
+    margin-top: 42px;
+    border-top: 1px solid var(--sas-border);
+    padding-top: 6px;
+}
+

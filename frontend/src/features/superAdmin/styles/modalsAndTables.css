@@ -1,0 +1,334 @@
+﻿/* Modal — tinggi terkunci, <form> flex-shrink aman, footer selalu terlihat */
+.sas-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background-color: rgba(26, 28, 26, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.sas-modal-card {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--sas-border);
+    background-color: var(--sas-surface);
+}
+
+.sas-modal-card.is-wide {
+    max-width: 780px;
+}
+
+.sas-modal-card>form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.sas-modal-head {
+    flex-shrink: 0;
+    padding: 14px 18px;
+    background-color: var(--sas-surface-muted);
+    border-bottom: 1px solid var(--sas-border-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.sas-modal-head h3 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.sas-modal-head button {
+    border: 0;
+    background: transparent;
+    font-size: 20px;
+    color: var(--sas-muted);
+    cursor: pointer;
+}
+
+.sas-modal-tabs {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-bottom: 1px solid var(--sas-border-soft);
+    background-color: var(--sas-surface-warm);
+    padding: 0 14px;
+    overflow-x: auto;
+}
+
+.sas-modal-tab {
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sas-muted);
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.sas-modal-tab.active {
+    color: var(--sas-primary-dark);
+    border-bottom-color: var(--sas-primary);
+    background-color: var(--sas-surface);
+}
+
+.sas-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.sas-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.sas-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+    min-width: 0;
+}
+
+.sas-field-span {
+    grid-column: 1 / -1;
+}
+
+.sas-input {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--sas-border);
+    background-color: var(--sas-surface);
+    color: var(--sas-text);
+    font-size: 13px;
+}
+
+.sas-modal-foot {
+    flex-shrink: 0;
+    padding: 12px 18px;
+    background-color: var(--sas-surface-muted);
+    border-top: 1px solid var(--sas-border-soft);
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Detail Modal */
+.sas-detail-card {
+    max-width: 780px;
+}
+
+.sas-detail-body {
+    gap: 14px;
+}
+
+.sas-profile-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background-color: var(--sas-surface-warm);
+    border: 1px solid var(--sas-border);
+}
+
+.sas-profile-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.sas-avatar-img,
+.sas-avatar-fallback {
+    width: 62px;
+    height: 62px;
+    border-radius: 14px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.sas-avatar-fallback {
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #ffffff;
+    background: linear-gradient(145deg, var(--sas-card-start), var(--sas-primary));
+}
+
+.sas-profile-name {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.sas-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sas-chip {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sas-chip--ok {
+    background-color: #eaf6ee;
+    color: #1b6b3a;
+    border: 1px solid #bfe3cb;
+}
+
+.sas-chip--warm {
+    background-color: var(--sas-accent-soft);
+    color: var(--sas-primary-dark);
+    border: 1px solid rgba(191, 54, 12, 0.25);
+}
+
+.sas-chip--neutral {
+    background-color: var(--sas-surface-muted);
+    color: var(--sas-muted);
+    border: 1px solid var(--sas-border);
+}
+
+.sas-profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sas-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 20px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--sas-border-soft);
+    background-color: var(--sas-surface);
+}
+
+.sas-kv {
+    display: grid;
+    grid-template-columns: 122px 1fr;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--sas-border-soft);
+    font-size: 12.5px;
+}
+
+.sas-kv span {
+    color: var(--sas-muted);
+}
+
+.sas-kv strong {
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.sas-detail-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background-color: var(--sas-surface-warm);
+    border: 1px solid var(--sas-border-soft);
+    font-size: 12.5px;
+}
+
+.sas-extra-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sas-extra-row span {
+    color: var(--sas-muted);
+    font-weight: 600;
+}
+
+.sas-history-box {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--sas-border);
+    background-color: var(--sas-surface-muted);
+    font-size: 12px;
+}
+
+.sas-history-list {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Grouped Export Dropdowns */
+.sas-dropdown {
+    position: relative;
+}
+
+.sas-dropdown-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 40;
+    min-width: 210px;
+    background-color: var(--sas-surface);
+    border: 1px solid var(--sas-border);
+    border-radius: 10px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: 0 10px 26px rgba(26, 28, 26, 0.14);
+}
+
+.sas-dropdown-menu button {
+    border: 0;
+    background: transparent;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--sas-text);
+    cursor: pointer;
+}
+
+.sas-dropdown-menu button:hover {
+    background-color: var(--sas-accent-soft);
+    color: var(--sas-primary-dark);
+}
+
