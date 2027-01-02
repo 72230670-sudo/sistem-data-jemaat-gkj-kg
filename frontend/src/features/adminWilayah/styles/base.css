@@ -1,0 +1,614 @@
+﻿/* ==========================================================================
+   DASHBOARD ADMIN WILAYAH GKJ KOTAGEDE — PALET JEMAAT + MODAL KONSISTEN
+   ========================================================================== */
+
+.daw-root {
+    --daw-primary: #bf360c;
+    --daw-primary-dark: #8f2607;
+    --daw-accent-soft: #f6ece7;
+    --daw-surface-warm: #faf9f6;
+    --daw-surface: #ffffff;
+    --daw-surface-muted: #f3efe8;
+    --daw-border: #e3dcd0;
+    --daw-border-soft: #ece6dc;
+    --daw-text: #1a1c1a;
+    --daw-muted: #5c5852;
+    --daw-danger: #9e2d26;
+    --daw-card-start: #2e2420;
+    --daw-card-mid: #6e2711;
+    --daw-card-end: #bf360c;
+
+    min-height: 100vh;
+    display: flex;
+    background-color: var(--daw-surface-warm);
+    color: var(--daw-text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    box-sizing: border-box;
+}
+
+.daw-root *,
+.daw-root *::before,
+.daw-root *::after {
+    box-sizing: inherit;
+}
+
+/* Sidebar Kiri */
+.daw-sidebar {
+    width: 264px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: var(--daw-surface-warm);
+    background: linear-gradient(175deg, var(--daw-card-start) 0%, var(--daw-card-mid) 62%, var(--daw-card-end) 100%);
+    border-right: 1px solid rgba(191, 54, 12, 0.35);
+    overflow-y: auto;
+}
+
+.daw-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(250, 249, 246, 0.18);
+}
+
+.daw-brand strong {
+    display: block;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+}
+
+.daw-brand span {
+    display: block;
+    font-size: 12px;
+    color: #f6dfd7;
+}
+
+.daw-role-chip {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background-color: rgba(250, 249, 246, 0.16);
+    color: #ffffff;
+}
+
+.daw-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.daw-nav-btn {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: rgba(250, 249, 246, 0.88);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+}
+
+.daw-nav-btn:hover {
+    background-color: rgba(250, 249, 246, 0.12);
+}
+
+.daw-nav-btn.active {
+    background-color: var(--daw-surface-warm);
+    color: var(--daw-primary-dark);
+    font-weight: 700;
+}
+
+.daw-nav-btn small {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.22);
+    color: inherit;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.daw-sidebar-note {
+    padding: 12px;
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(250, 249, 246, 0.16);
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+
+.daw-sidebar-note strong {
+    display: block;
+    margin-bottom: 3px;
+}
+
+.daw-sidebar-note p {
+    margin: 0;
+    color: #f6dfd7;
+}
+
+.daw-sidebar-footer {
+    padding-top: 12px;
+    border-top: 1px solid rgba(250, 249, 246, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.daw-email {
+    font-size: 11.5px;
+    color: #f6dfd7;
+    word-break: break-all;
+}
+
+.daw-sidebar-footer .daw-btn-ghost {
+    width: 100%;
+    margin-right: 0;
+    border-color: rgba(250, 249, 246, 0.28);
+    background-color: rgba(250, 249, 246, 0.08);
+    color: var(--daw-surface-warm);
+}
+
+.daw-sidebar-footer .daw-btn-ghost.active {
+    background-color: var(--daw-surface-warm);
+    color: var(--daw-primary-dark);
+}
+
+.daw-btn-logout {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(250, 249, 246, 0.35);
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Main Column */
+.daw-main-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.daw-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 14px 26px;
+    background-color: rgba(250, 249, 246, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--daw-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.daw-kicker {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--daw-primary);
+}
+
+.daw-topbar h1 {
+    margin: 2px 0 0;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.daw-topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.daw-mask-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--daw-muted);
+    cursor: pointer;
+}
+
+.daw-status-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background-color: #eaf6ee;
+    border: 1px solid #bfe3cb;
+    color: #1b6b3a;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.daw-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 22px 26px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.daw-alert-error,
+.daw-alert-notice {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.daw-alert-error {
+    background-color: #fdf0ef;
+    border: 1px solid #ecc5c2;
+    color: var(--daw-danger);
+}
+
+.daw-alert-notice {
+    background-color: var(--daw-accent-soft);
+    border: 1px solid rgba(191, 54, 12, 0.28);
+    color: var(--daw-primary-dark);
+}
+
+.daw-alert-inline {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--daw-primary-dark);
+    font-weight: 600;
+}
+
+/* KPI Grid */
+.daw-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.daw-kpi-card {
+    background-color: var(--daw-surface);
+    border: 1px solid var(--daw-border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 3px 12px rgba(26, 28, 26, 0.04);
+}
+
+.daw-kpi-card.is-primary {
+    color: #ffffff;
+    border-color: var(--daw-primary);
+    background: linear-gradient(130deg, var(--daw-card-start) 0%, var(--daw-primary-dark) 62%, var(--daw-primary) 100%);
+}
+
+.daw-kpi-card span {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--daw-muted);
+}
+
+.daw-kpi-card.is-primary span,
+.daw-kpi-card.is-primary small {
+    color: #f6dfd7;
+}
+
+.daw-kpi-card strong {
+    display: block;
+    margin: 6px 0 2px;
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.daw-kpi-card small {
+    font-size: 11.5px;
+    color: var(--daw-muted);
+}
+
+/* Bar Tombol Ultah */
+.daw-ultah-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.daw-ultah-trigger {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--daw-border);
+    background-color: var(--daw-surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--daw-text);
+    box-shadow: 0 2px 8px rgba(26, 28, 26, 0.03);
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+.daw-ultah-trigger:hover {
+    transform: translateY(-1px);
+}
+
+.daw-ultah-trigger.is-birthday {
+    border-color: rgba(191, 54, 12, 0.35);
+    background-color: var(--daw-accent-soft);
+    color: var(--daw-primary-dark);
+}
+
+.daw-ultah-trigger.is-birthday strong {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: var(--daw-primary);
+    color: #ffffff;
+    font-size: 12.5px;
+}
+
+.daw-ultah-trigger.is-anniversary {
+    border-color: rgba(107, 33, 168, 0.32);
+    background-color: #f7f1fc;
+    color: #6b21a8;
+}
+
+.daw-ultah-trigger.is-anniversary strong {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: #7e22ce;
+    color: #ffffff;
+    font-size: 12.5px;
+}
+
+/* Panel */
+.daw-panel {
+    background-color: var(--daw-surface);
+    border: 1px solid var(--daw-border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(26, 28, 26, 0.04);
+}
+
+.daw-panel-head {
+    padding: 16px 20px;
+    background-color: var(--daw-surface-muted);
+    border-bottom: 1px solid var(--daw-border-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.daw-panel-head h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.daw-panel-head p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--daw-muted);
+}
+
+.daw-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.daw-chip-btn,
+.daw-select,
+.daw-search {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--daw-border);
+    background-color: var(--daw-surface);
+    color: var(--daw-text);
+    font-size: 12.5px;
+    opacity: 1;
+}
+
+.daw-chip-btn {
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.daw-chip-btn.active {
+    background-color: var(--daw-accent-soft);
+    border-color: var(--daw-primary);
+    color: var(--daw-primary);
+}
+
+.daw-search {
+    min-width: 210px;
+}
+
+/* Table */
+.daw-table-wrap {
+    overflow-x: auto;
+}
+
+.daw-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.daw-table th,
+.daw-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--daw-border-soft);
+    vertical-align: middle;
+}
+
+.daw-table th {
+    background-color: var(--daw-surface-warm);
+    color: var(--daw-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+}
+
+.daw-table td small {
+    display: block;
+    color: var(--daw-muted);
+    font-size: 11.5px;
+    margin-top: 2px;
+}
+
+.daw-member-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.daw-avatar,
+.daw-avatar-fallback {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.daw-avatar {
+    object-fit: cover;
+    border: 1px solid var(--daw-border);
+}
+
+.daw-avatar-fallback {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, var(--daw-card-start), var(--daw-primary));
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.daw-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background-color: var(--daw-accent-soft);
+    color: var(--daw-primary-dark);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.daw-actions {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.daw-btn-ghost,
+.daw-btn-soft,
+.daw-btn-danger,
+.daw-btn-danger-solid,
+.daw-btn-primary,
+.daw-btn-wa {
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.daw-btn-ghost {
+    border: 1px solid var(--daw-border);
+    background-color: var(--daw-surface);
+    color: var(--daw-text);
+}
+
+.daw-btn-soft {
+    border: 1px solid rgba(191, 54, 12, 0.28);
+    background-color: var(--daw-accent-soft);
+    color: var(--daw-primary);
+}
+
+.daw-btn-danger {
+    border: 1px solid #e5c6c3;
+    background-color: #fdf0ef;
+    color: var(--daw-danger);
+}
+
+.daw-btn-danger:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.daw-btn-danger-solid {
+    padding: 6px 12px;
+    border: 1px solid #7f1d1d;
+    background-color: var(--daw-danger);
+    color: #ffffff;
+}
+
+.daw-btn-danger-solid:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.daw-btn-primary {
+    border: 1px solid var(--daw-primary-dark);
+    background-color: var(--daw-primary);
+    color: #ffffff;
+}
+
+.daw-btn-wa {
+    border: 1px solid #157347;
+    background-color: #198754;
+    color: #ffffff;
+}
+
+.daw-btn-wa.is-bday:hover {
+    background-color: #157347;
+}
+
+.daw-btn-wa.is-anniv {
+    border-color: #6b21a8;
+    background-color: #7e22ce;
+    color: #ffffff;
+}
+
+.daw-btn-wa.is-anniv:hover {
+    background-color: #6b21a8;
+}
+

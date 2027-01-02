@@ -1,0 +1,580 @@
+﻿/* Modal — tinggi terkunci, <form> flex-shrink aman, footer selalu terlihat */
+.daw-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background-color: rgba(26, 28, 26, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.daw-modal-card {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--daw-border);
+    background-color: var(--daw-surface);
+    box-shadow: 0 18px 42px rgba(26, 28, 26, 0.24);
+}
+
+.daw-modal-card.is-wide {
+    max-width: 780px;
+}
+
+.daw-modal-card>form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.daw-modal-head {
+    flex-shrink: 0;
+    padding: 14px 18px;
+    background-color: var(--daw-surface-muted);
+    border-bottom: 1px solid var(--daw-border-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.daw-modal-head h3 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.daw-modal-sub {
+    display: block;
+    font-size: 11.5px;
+    color: var(--daw-muted);
+    margin-top: 2px;
+}
+
+.daw-modal-head>button {
+    border: 0;
+    background: transparent;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--daw-muted);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.daw-modal-head>button:hover {
+    background-color: rgba(26, 28, 26, 0.08);
+    color: var(--daw-text);
+}
+
+/* Tab Form Modal (Identitas / Keluarga / Gerejawi / Pendidikan) */
+.daw-modal-tabs {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--daw-border-soft);
+    background-color: var(--daw-surface-warm);
+    overflow-x: auto;
+}
+
+.daw-modal-tab {
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--daw-muted);
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.daw-modal-tab.active {
+    color: var(--daw-primary-dark);
+    border-bottom-color: var(--daw-primary);
+    background-color: var(--daw-surface);
+    font-weight: 700;
+}
+
+.daw-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.daw-modal-body p {
+    margin: 0;
+}
+
+.daw-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+}
+
+.daw-form-grid .daw-field {
+    justify-content: flex-start;
+}
+
+.daw-field-span {
+    grid-column: 1 / -1;
+}
+
+/* Uploader Foto (konsisten Tambah & Ubah) */
+.daw-photo-uploader {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px dashed var(--daw-border);
+    background-color: var(--daw-surface-warm);
+}
+
+.daw-photo-preview {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid var(--daw-border);
+}
+
+.daw-photo-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.daw-photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Detail Jemaat Modal */
+.daw-detail-card {
+    max-width: 780px;
+}
+
+.daw-profile-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background-color: var(--daw-surface-warm);
+    border: 1px solid var(--daw-border);
+}
+
+.daw-profile-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.daw-avatar-img {
+    width: 62px;
+    height: 62px;
+    border-radius: 14px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid var(--daw-border);
+}
+
+.daw-profile-name {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.daw-profile-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--daw-muted);
+}
+
+.daw-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.daw-chip {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.daw-chip--ok {
+    background-color: #eaf6ee;
+    color: #1b6b3a;
+    border: 1px solid #bfe3cb;
+}
+
+.daw-chip--warm {
+    background-color: var(--daw-accent-soft);
+    color: var(--daw-primary-dark);
+    border: 1px solid rgba(191, 54, 12, 0.25);
+}
+
+.daw-chip--neutral {
+    background-color: var(--daw-surface-muted);
+    color: var(--daw-muted);
+    border: 1px solid var(--daw-border);
+}
+
+.daw-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 20px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--daw-border-soft);
+    background-color: var(--daw-surface);
+}
+
+.daw-kv {
+    display: grid;
+    grid-template-columns: 122px minmax(0, 1fr);
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--daw-border-soft);
+    font-size: 12.5px;
+    align-items: start;
+}
+
+.daw-kv span {
+    color: var(--daw-muted);
+}
+
+.daw-kv strong {
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.daw-detail-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background-color: var(--daw-surface-warm);
+    border: 1px solid var(--daw-border-soft);
+    font-size: 12.5px;
+}
+
+.daw-extra-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.daw-extra-row span {
+    color: var(--daw-muted);
+    font-weight: 600;
+}
+
+/* Toolbar & List Modal Ultah PJ Ibadah */
+.daw-ultah-toolbar {
+    flex-shrink: 0;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--daw-border-soft);
+    background-color: var(--daw-surface-warm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.daw-seg-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--daw-border);
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: var(--daw-surface);
+}
+
+.daw-seg-btn {
+    border: 0;
+    background: transparent;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--daw-muted);
+    cursor: pointer;
+}
+
+.daw-seg-btn+.daw-seg-btn {
+    border-left: 1px solid var(--daw-border-soft);
+}
+
+.daw-seg-btn.active {
+    background-color: var(--daw-accent-soft);
+    color: var(--daw-primary-dark);
+    font-weight: 700;
+}
+
+.daw-ultah-list {
+    gap: 10px;
+}
+
+.daw-ultah-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--daw-border-soft);
+    background-color: var(--daw-surface-warm);
+}
+
+.daw-ultah-info {
+    min-width: 0;
+}
+
+.daw-ultah-title-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+.daw-ultah-info small {
+    font-size: 11.5px;
+    color: var(--daw-muted);
+}
+
+.daw-kind-badge,
+.daw-today-badge {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.daw-kind-badge.is-birthday {
+    background-color: var(--daw-accent-soft);
+    color: var(--daw-primary-dark);
+}
+
+.daw-kind-badge.is-anniversary {
+    background-color: #f3e8ff;
+    color: #6b21a8;
+}
+
+.daw-today-badge {
+    background-color: #eaf6ee;
+    color: #1b6b3a;
+}
+
+.daw-ultah-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.daw-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--daw-text);
+    min-width: 0;
+}
+
+.daw-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #b8aea0;
+    background-color: #ffffff;
+    color: var(--daw-text);
+    -webkit-text-fill-color: var(--daw-text);
+    font-size: 13.5px;
+    opacity: 1;
+}
+
+.daw-input.is-locked {
+    background-color: #ebe6dd;
+    border-color: #cfc7ba;
+    color: #3f3b36;
+    -webkit-text-fill-color: #3f3b36;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.daw-modal-foot {
+    flex-shrink: 0;
+    padding: 12px 18px;
+    background-color: var(--daw-surface-muted);
+    border-top: 1px solid var(--daw-border-soft);
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (max-width: 980px) {
+    .daw-root {
+        flex-direction: column;
+    }
+
+    .daw-sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        overflow-y: visible;
+    }
+
+    .daw-kpi-grid,
+    .daw-charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+
+    .daw-topbar,
+    .daw-container {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .daw-kpi-grid,
+    .daw-charts-grid,
+    .daw-ultah-bar,
+    .daw-stack-legend,
+    .daw-form-grid,
+    .daw-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .daw-profile-meta {
+        align-items: flex-start;
+    }
+
+    .daw-search {
+        width: 100%;
+    }
+
+    .daw-ultah-row,
+    .daw-photo-uploader {
+        grid-template-columns: 1fr;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* Focus ring keyboard agar tidak terpotong di sidebar / tab modal */
+.daw-root :is(button, a, input, select, [role="tab"]):focus-visible {
+    outline: 2px solid var(--daw-primary);
+    outline-offset: 2px;
+}
+
+.daw-sidebar :is(button, a):focus-visible {
+    outline: 2px solid var(--daw-surface-warm);
+    outline-offset: 2px;
+}
+
+/* Checkbox sakramen di dalam label form */
+.daw-inline-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background-color: var(--daw-surface-warm);
+    border: 1px solid var(--daw-border-soft);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--daw-text);
+    cursor: pointer;
+}
+
+.daw-inline-check input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--daw-primary);
+    cursor: pointer;
+}
+
+/* Konsistensi visual dengan Super Admin */
+.daw-kk-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 2px 0 6px;
+}
+
+.daw-kk-chip {
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--daw-border);
+    background-color: var(--daw-surface);
+    color: var(--daw-text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.daw-kk-chip.is-active {
+    border-color: var(--daw-primary);
+    background-color: var(--daw-accent-soft);
+    color: var(--daw-primary-dark);
+}
+
+.daw-kk-chip:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.daw-kk-meta-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 12.5px;
+}
+
+.daw-modal-foot--spread {
+    justify-content: space-between;
+}
+
+.daw-modal-foot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
