@@ -8,7 +8,7 @@ import { buildWaUrl, formatTanggalIndo, isAdminWilayahRole, maskIdentifier, norm
 import Icon from '../../features/adminWilayah/components/AdminWilayahIcon';
 import { ColumnBarChart, DonutChart, SakramenBreakdownCard } from '../../features/adminWilayah/components/WilayahCharts';
 import { uploadMemberPhoto } from '../../services/adminWilayah/storageService';
-import { deleteJemaatInWilayah, deleteKeluargaByNoKk, fetchJemaatByWilayah as fetchJemaatByWilayahService } from '../../services/adminWilayah/jemaatService';
+import { createJemaatWithGerejawi, deleteJemaatInWilayah, deleteKeluargaByNoKk, fetchJemaatByWilayah as fetchJemaatByWilayahService, upsertKeluarga } from '../../services/adminWilayah/jemaatService';
 
 
 
@@ -662,18 +662,13 @@ export default function DashboardAdminWilayah() {
 
         setSavingKk(true);
         setErrorMsg('');
-        const { error } = await supabase
-            .from('keluarga')
-            .upsert(
-                {
-                    no_kk: cleanKk,
-                    nama_kepala_keluarga: newKkForm.nama_kepala_keluarga.trim(),
-                    alamat: newKkForm.alamat.trim() || '-',
-                    rt: newKkForm.rt.trim() || null,
-                    rw: newKkForm.rw.trim() || null,
-                },
-                { onConflict: 'no_kk' }
-            );
+        const { error } = await upsertKeluarga({
+            no_kk: cleanKk,
+            nama_kepala_keluarga: newKkForm.nama_kepala_keluarga.trim(),
+            alamat: newKkForm.alamat.trim() || '-',
+            rt: newKkForm.rt.trim() || null,
+            rw: newKkForm.rw.trim() || null,
+        });
         setSavingKk(false);
 
         if (error) {
@@ -748,10 +743,12 @@ export default function DashboardAdminWilayah() {
 
         try {
             const fotoUrl = await uploadFotoJemaat(newJemaat.fotoFile, cleanNik);
+            const statusAman = ALLOWED_WILAYAH_STATUS.includes(newJemaat.status_jemaat)
+                ? newJemaat.status_jemaat
+                : 'Aktif';
 
-            const { error: jErr } = await supabase
-                .from('jemaat')
-                .insert({
+            await createJemaatWithGerejawi({
+                jemaatPayload: {
                     nik: cleanNik,
                     id_wil: adminWilayah.id_wil,
                     no_kk: cleanKk,
@@ -761,27 +758,18 @@ export default function DashboardAdminWilayah() {
                     tgl_lhr: newJemaat.tgl_lhr || null,
                     gol_darah: newJemaat.gol_darah || null,
                     no_hp: newJemaat.no_hp.trim() || null,
-                    status_jemaat: ALLOWED_WILAYAH_STATUS.includes(newJemaat.status_jemaat)
-                        ? newJemaat.status_jemaat
-                        : 'Aktif',
+                    status_jemaat: statusAman,
                     foto: fotoUrl,
-                });
-            if (jErr) throw new Error(`Gagal menambah jemaat: ${jErr.message}`);
-
-            const { error: gErr } = await supabase
-                .from('gerejawi')
-                .upsert(
-                    {
-                        nik: cleanNik,
-                        status_baptis: Boolean(newJemaat.status_baptis),
-                        tgl_baptis: newJemaat.tgl_baptis || null,
-                        status_sidi: Boolean(newJemaat.status_sidi),
-                        tgl_sidi: newJemaat.tgl_sidi || null,
-                        tgl_pernikahan: newJemaat.tgl_pernikahan || null,
-                    },
-                    { onConflict: 'nik' }
-                );
-            if (gErr) throw new Error(`Data jemaat tersimpan, tetapi gerejawi gagal: ${gErr.message}`);
+                },
+                gerejawiPayload: {
+                    nik: cleanNik,
+                    status_baptis: Boolean(newJemaat.status_baptis),
+                    tgl_baptis: newJemaat.tgl_baptis || null,
+                    status_sidi: Boolean(newJemaat.status_sidi),
+                    tgl_sidi: newJemaat.tgl_sidi || null,
+                    tgl_pernikahan: newJemaat.tgl_pernikahan || null,
+                },
+            });
 
             await fetchJemaatByWilayah(adminWilayah.id_wil);
             setNewJemaat(EMPTY_JEMAAT_FORM);

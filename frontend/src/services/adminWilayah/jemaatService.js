@@ -1,4 +1,5 @@
 ﻿import { supabase } from '../../lib/supabaseClient';
+import { ALLOWED_WILAYAH_STATUS } from '../../features/adminWilayah/constants/adminWilayahConstants';
 
 const GEREJAWI_COLUMNS = 'nik, status_baptis, tgl_baptis, status_sidi, tgl_sidi, status_pernikahan, tgl_pernikahan, status_keaktifan';
 
@@ -77,3 +78,39 @@ export async function deleteJemaatInWilayah(nik, idWil) {
 
     return { error: error || null };
 }
+
+
+export async function upsertKeluarga(payload) {
+    const { error } = await supabase
+        .from('keluarga')
+        .upsert(payload, { onConflict: 'no_kk' });
+
+    return { error: error || null };
+}
+
+export async function createJemaatWithGerejawi({ jemaatPayload, gerejawiPayload }) {
+    const normalizedStatus = ALLOWED_WILAYAH_STATUS.includes(jemaatPayload.status_jemaat)
+        ? jemaatPayload.status_jemaat
+        : 'Aktif';
+
+    const { error: jErr } = await supabase
+        .from('jemaat')
+        .insert({
+            ...jemaatPayload,
+            status_jemaat: normalizedStatus,
+        });
+
+    if (jErr) {
+        throw new Error(`Gagal menambah jemaat: ${jErr.message}`);
+    }
+
+    const { error: gErr } = await supabase
+        .from('gerejawi')
+        .upsert(gerejawiPayload, { onConflict: 'nik' });
+
+    if (gErr) {
+        throw new Error(`Data jemaat tersimpan, tetapi gerejawi gagal: ${gErr.message}`);
+    }
+}
+
+
