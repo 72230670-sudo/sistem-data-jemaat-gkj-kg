@@ -8,6 +8,7 @@ import { buildWaUrl, formatTanggalIndo, isAdminWilayahRole, maskIdentifier, norm
 import Icon from '../../features/adminWilayah/components/AdminWilayahIcon';
 import { ColumnBarChart, DonutChart, SakramenBreakdownCard } from '../../features/adminWilayah/components/WilayahCharts';
 import { uploadMemberPhoto } from '../../services/adminWilayah/storageService';
+import { fetchJemaatByWilayah as fetchJemaatByWilayahService } from '../../services/adminWilayah/jemaatService';
 
 
 
@@ -131,62 +132,15 @@ export default function DashboardAdminWilayah() {
     }, [notice]);
 
     const uploadFotoJemaat = useCallback((file, nik) => uploadMemberPhoto(file, nik), []);
-
     const fetchJemaatByWilayah = useCallback(async (idWil) => {
-        const { data, error } = await supabase
-            .from('jemaat')
-            .select(`
-                nik, id_wil, no_kk, id_user, nama_lengkap, jenis_kelamin,
-                tmpt_lhr, tgl_lhr, gol_darah, no_hp, status_jemaat, foto,
-                keluarga!jemaat_no_kk_fkey (nama_kepala_keluarga, alamat, rt, rw),
-                gerejawi!gerejawi_nik_fkey (status_baptis, tgl_baptis, status_sidi, tgl_sidi, status_pernikahan, tgl_pernikahan, status_keaktifan)
-            `)
-            .eq('id_wil', idWil)
-            .order('nama_lengkap', { ascending: true });
-
+        const result = await fetchJemaatByWilayahService(idWil);
         if (!mountedRef.current) return;
-        if (error) {
-            setErrorMsg(`Gagal memuat data wilayah: ${error.message}`);
-            setJemaatList([]);
-            return;
+        if (result.errorMsg) {
+            setErrorMsg(result.errorMsg);
         }
-
-        const rows = data || [];
-        const hasEmbeddedGerejawi = rows.some((r) => {
-            const g = Array.isArray(r.gerejawi) ? r.gerejawi[0] : r.gerejawi;
-            return g && (
-                g.status_baptis !== undefined ||
-                g.status_sidi !== undefined ||
-                g.tgl_pernikahan !== undefined
-            );
-        });
-
-        if (!hasEmbeddedGerejawi && rows.length > 0) {
-            const nikList = rows.map((r) => r.nik).filter(Boolean);
-            const { data: gerejawiRows, error: gErr } = await supabase
-                .from('gerejawi')
-                .select('nik, status_baptis, tgl_baptis, status_sidi, tgl_sidi, status_pernikahan, tgl_pernikahan, status_keaktifan')
-                .in('nik', nikList);
-
-            if (!mountedRef.current) return;
-            if (gErr) {
-                setErrorMsg(`Data jemaat terbaca, tetapi gerejawi gagal dimuat: ${gErr.message}`);
-                setJemaatList(rows);
-                return;
-            }
-
-            const allowedNik = new Set(nikList);
-            const byNik = new Map(
-                (gerejawiRows || [])
-                    .filter((g) => allowedNik.has(g.nik))
-                    .map((g) => [g.nik, g])
-            );
-            setJemaatList(rows.map((r) => ({ ...r, gerejawi: byNik.get(r.nik) || null })));
-            return;
-        }
-
-        setJemaatList(rows);
+        setJemaatList(result.rows);
     }, []);
+
 
     const checkUserAndFetchData = useCallback(async () => {
         const seq = ++fetchSeqRef.current;
