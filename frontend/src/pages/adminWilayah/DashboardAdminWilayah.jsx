@@ -1,206 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import GkjLogo from '../../components/common/GkjLogo.jsx';
 import { supabase } from '../../lib/supabaseClient';
 import './DashboardAdminWilayah.css';
-
-const NAMA_BULAN = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-];
-
-const ALLOWED_WILAYAH_STATUS = ['Aktif', 'Pasif', 'Tidak Aktif', 'Simpatisan'];
-const FOTO_BUCKET = 'jemaat-foto';
-const MAX_FOTO_BYTES = 2 * 1024 * 1024;
-const ALLOWED_FOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-
-const ICON_PATHS = {
-    info: 'M12 11v6M12 7h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
-};
-
-const PHOTO_MIME_TO_EXT = {
-    'image/jpeg': 'jpg',
-    'image/png': 'png',
-    'image/webp': 'webp',
-};
-
-function resolveMemberPhotoUrl(row) {
-    if (!row) return '';
-    if (row.foto_url && /^https?:\/\//i.test(row.foto_url)) return row.foto_url;
-    const rawPath = row.foto_path || row.foto || row.foto_url || '';
-    if (!rawPath) return '';
-    if (/^https?:\/\//i.test(rawPath)) return rawPath;
-    const { data } = supabase.storage.from(FOTO_BUCKET).getPublicUrl(rawPath);
-    return data?.publicUrl || '';
-}
-
-function extractStoragePhotoPath(row) {
-    if (!row) return '';
-    if (row.foto_path) return String(row.foto_path);
-    if (row.foto && !/^https?:\/\//i.test(String(row.foto))) return String(row.foto);
-    return '';
-}
-
-function SaveConfirmModal({ open, mode, payload, onCancel, onConfirm, busy }) {
-    if (!open) return null;
-    return (
-        <div className="daw-modal-backdrop" role="dialog" aria-modal="true" aria-label="Konfirmasi Simpan Data Jemaat">
-            <div className="daw-modal daw-modal--sm">
-                <div className="daw-modal-head">
-                    <h3>{mode === 'edit' ? 'Konfirmasi Perubahan Data Jemaat' : 'Konfirmasi Tambah Data Jemaat'}</h3>
-                    <button type="button" className="daw-icon-btn" onClick={onCancel} disabled={busy} aria-label="Tutup">×</button>
-                </div>
-                <div className="daw-modal-body">
-                    <p className="daw-muted">
-                        Pastikan data berikut sudah sesuai sebelum disimpan ke database:
-                    </p>
-                    <div className="daw-detail-grid" style={{ marginTop: 12 }}>
-                        <div><strong>Nama Lengkap:</strong> {payload?.nama_lengkap || '-'}</div>
-                        <div><strong>NIK:</strong> {payload?.nik || '-'}</div>
-                        <div><strong>No. KK:</strong> {payload?.no_kk || '-'}</div>
-                        <div><strong>Wilayah:</strong> {payload?.id_wil ?? '-'}</div>
-                    </div>
-                </div>
-                <div className="daw-modal-foot">
-                    <button type="button" className="daw-btn daw-btn--ghost" onClick={onCancel} disabled={busy}>Batal</button>
-                    <button type="button" className="daw-btn daw-btn--primary" onClick={onConfirm} disabled={busy}>
-                        {busy ? 'Menyimpan...' : 'Ya, Simpan Data'}
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
-}
+import { EDIT_JEMAAT_TABS, EMPTY_JEMAAT_FORM, FOTO_BUCKET, JEMAAT_TABS, NAMA_BULAN } from '../../features/adminWilayah/constants/adminWilayahConstants';
+import { buildWaUrl, formatTanggalIndo, isAdminWilayahRole, maskIdentifier, normalizeRole, parseDateParts, suggestNextKkNumber, suggestNextNik, validateFotoFile } from '../../features/adminWilayah/utils/adminWilayahHelpers';
+import Icon from '../../features/adminWilayah/components/AdminWilayahIcon';
 
 
-function normalizeRole(role) {
-    return String(role || '')
-        .trim()
-        .replace(/([a-z])([A-Z])/g, '$1_$2')
-        .toLowerCase();
-}
 
-function isAdminWilayahRole(role) {
-    const r = normalizeRole(role);
-    return r === 'admin_wilayah' || r === 'adminwilayah';
-}
 
-function isSuperAdminRole(role) {
-    const r = normalizeRole(role);
-    return r === 'super_admin' || r === 'superadmin';
-}
 
-function parseDateParts(dateStr) {
-    if (!dateStr) return null;
-    const parts = String(dateStr).split('-');
-    if (parts.length < 3) return null;
-    const year = parseInt(parts[0], 10);
-    const month = parseInt(parts[1], 10);
-    const day = parseInt(parts[2], 10);
-    if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day)) return null;
-    return { year, month, day };
-}
 
-function formatTanggalIndo(dateStr) {
-    const p = parseDateParts(dateStr);
-    if (!p) return '-';
-    return `${p.day} ${NAMA_BULAN[p.month - 1] || p.month} ${p.year}`;
-}
-
-function maskIdentifier(val, enabled) {
-    const raw = String(val || '');
-    if (!enabled || raw.length <= 4) return raw || '-';
-    return `•••${raw.slice(-4)}`;
-}
-
-function validateFotoFile(file) {
-    if (!file) return null;
-    if (!ALLOWED_FOTO_TYPES.has(file.type)) {
-        return 'Format foto harus JPG, PNG, atau WEBP.';
-    }
-    if (file.size > MAX_FOTO_BYTES) {
-        return 'Ukuran foto maksimal 2 MB.';
-    }
-    return null;
-}
-
-function suggestNextKkNumber(existingKkList, idWil) {
-    const validNos = (existingKkList || [])
-        .map((k) => String(k?.no_kk || '').trim())
-        .filter((n) => n && n !== '-');
-
-    if (validNos.length === 0) {
-        const fallback = idWil ? `W${idWil}-0001` : 'KK-0001';
-        return { last: '-', next: fallback };
-    }
-
-    const prefixed = validNos
-        .map((n) => {
-            const m = n.match(/^(.*?)(\d+)$/);
-            if (!m) return null;
-            return { prefix: m[1], digits: m[2], num: parseInt(m[2], 10) };
-        })
-        .filter(Boolean);
-
-    if (prefixed.length > 0) {
-        prefixed.sort((a, b) => b.num - a.num);
-        const top = prefixed[0];
-        const nextNum = String(top.num + 1).padStart(top.digits.length, '0');
-        return {
-            last: top.prefix + top.digits,
-            next: `${top.prefix}${nextNum}`,
-        };
-    }
-
-    return { last: validNos[0], next: `${validNos[0]}-1` };
-}
-
-function suggestNextNik(jemaatList) {
-    const nums = (jemaatList || [])
-        .map((j) => String(j?.nik || '').replace(/\D/g, ''))
-        .filter((n) => n.length >= 6);
-
-    if (nums.length === 0) return { last: '-', next: '2026010001' };
-    nums.sort((a, b) => (BigInt(b) > BigInt(a) ? 1 : -1));
-    const last = nums[0];
-    const next = (BigInt(last) + 1n).toString().padStart(last.length, '0');
-    return { last, next };
-}
-
-function Icon({ name, size = 16 }) {
-    return (
-        <svg
-            width={size}
-            height={size}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-        >
-            <path d={ICON_PATHS[name] || ICON_PATHS.info} />
-        </svg>
-    );
-}
-
-function normalizeWaPhone(rawPhone) {
-    if (!rawPhone) return '';
-    const digits = String(rawPhone).replace(/\D/g, '');
-    if (!digits) return '';
-    if (digits.startsWith('62')) return digits;
-    if (digits.startsWith('0')) return `62${digits.slice(1)}`;
-    return `62${digits}`;
-}
-
-function buildWaUrl(phone, message) {
-    const waPhone = normalizeWaPhone(phone);
-    const encoded = encodeURIComponent(message);
-    return waPhone
-        ? `https://wa.me/${waPhone}?text=${encoded}`
-        : `https://wa.me/?text=${encoded}`;
-}
 
 function DonutChart({ title, subtitle, totalLabel, totalRef, segments }) {
     const segSum = segments.reduce((sum, s) => sum + Math.max(0, Number(s.value) || 0), 0);
@@ -389,30 +200,6 @@ function SakramenBreakdownCard({ total, belum, baptisSaja, sidi }) {
     );
 }
 
-const JEMAAT_TABS = ['Identitas', 'Keluarga', 'Gerejawi', 'Pendidikan, Kerja & Bakat'];
-const EDIT_JEMAAT_TABS = ['Identitas', 'Keluarga & Status', 'Gerejawi'];
-
-const EMPTY_JEMAAT_FORM = {
-    nik: '',
-    no_kk: '',
-    hubungan_kk: 'Anggota Keluarga',
-    nama_lengkap: '',
-    jenis_kelamin: 'Laki-laki',
-    tmpt_lhr: '',
-    tgl_lhr: '',
-    gol_darah: '',
-    no_hp: '',
-    status_jemaat: 'Aktif',
-    status_baptis: false,
-    tgl_baptis: '',
-    status_sidi: false,
-    tgl_sidi: '',
-    tgl_pernikahan: '',
-    pendidikan: '',
-    pekerjaan: '',
-    bakat_minat: '',
-    fotoFile: null,
-};
 
 export default function DashboardAdminWilayah() {
     const navigate = useNavigate();
@@ -3054,3 +2841,6 @@ export default function DashboardAdminWilayah() {
         </div>
     );
 }
+
+
+
