@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import ColumnBarChart from '../../../components/charts/ColumnBarChart';
 import DonutChart from '../../../components/charts/DonutChart';
 import SakramenBreakdownCard from '../../../components/charts/SakramenBreakdownCard';
@@ -7,6 +8,7 @@ export default function ReportReviewModal({
     year, wilayahFilter, preset, maskIds, stats, rekapRows, rekapTotals,
     conclusions, recordedNotes, onRecordedNotesChange,
 }) {
+    const sheetRef = useRef(null);
     if (!isOpen) return null;
     const printedAt = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
 
@@ -25,7 +27,7 @@ export default function ReportReviewModal({
                     </div>
                 </header>
 
-                <div className="sas-modal-body sas-review-sheet">
+                <div ref={sheetRef} className="sas-modal-body sas-review-sheet">
                     <div className="sas-report-kop">
                         <div>
                             <span className="sas-kicker">Gereja Kristen Jawa Kotagede (GKJKG)</span>
@@ -109,7 +111,11 @@ export default function ReportReviewModal({
 
                 <footer className="sas-modal-foot no-print">
                     <button type="button" className="sas-btn-ghost" onClick={onClose}>Tutup Review</button>
-                    <button type="button" className="sas-btn-primary" onClick={mode === 'pdf' ? onConfirmPrintPDF : onConfirmDownloadDocs}>
+                    <button
+                        type="button"
+                        className="sas-btn-primary"
+                        onClick={mode === 'pdf' ? () => onConfirmPrintPDF(sheetRef.current) : onConfirmDownloadDocs}
+                    >
                         {mode === 'pdf' ? 'Cetak / Simpan PDF' : 'Unduh Docs (.doc)'}
                     </button>
                 </footer>

@@ -36,7 +36,7 @@ import {
   downloadSuperAdminDocs,
   exportSuperAdminCSV,
   exportSuperAdminExcel,
-  printSuperAdminReportHtml,
+  printSuperAdminReviewNode,
 } from '../../services/superAdminReportService';
 import DaftarJemaatView from '../../features/superAdmin/components/DaftarJemaatView';
 import DataKeluargaView from '../../features/superAdmin/components/DataKeluargaView';
@@ -255,8 +255,16 @@ export default function DashboardAdminSuper() {
   })), [scopedData.members, exportYear, maskIds]);
 
   const reportHtml = useMemo(() => buildReportHtmlDocument({
-    stats, rekapRows, rekapTotals, conclusions, exportYear, activeWilayahLabel, recordedNotes,
-  }), [stats, rekapRows, rekapTotals, conclusions, exportYear, activeWilayahLabel, recordedNotes]);
+    stats,
+    rekapRows,
+    rekapTotals,
+    conclusions,
+    exportYear,
+    activeWilayahLabel,
+    recordedNotes,
+    preset: exportPreset,
+    maskIds,
+  }), [stats, rekapRows, rekapTotals, conclusions, exportYear, activeWilayahLabel, recordedNotes, exportPreset, maskIds]);
 
   const handleSaveJemaat = async (payload, oldNik = null, photoFile = null) => {
     await saveSuperAdminJemaat({
@@ -352,7 +360,6 @@ export default function DashboardAdminSuper() {
                   wilayahOptions={wilayahOptions}
                   members={data.members}
                   onAddRegion={async (newRegion) => {
-                    const prevWilayah = wilayahOptions;
                     try {
                       await insertWilayah({ idWil: newRegion.id_wil, namaWilayah: newRegion.nama_wilayah });
                       await fetchMasterData();
@@ -384,7 +391,13 @@ export default function DashboardAdminSuper() {
       <ReportReviewModal
         isOpen={reviewModal.open} mode={reviewModal.mode} onModeChange={(mode) => setReviewModal((m) => ({ ...m, mode }))}
         onClose={() => setReviewModal((m) => ({ ...m, open: false }))}
-        onConfirmPrintPDF={() => { const mode = printSuperAdminReportHtml(reportHtml); showToast(mode === 'popup' ? 'Jendela cetak PDF dibuka.' : 'Dialog cetak PDF dibuka.'); }}
+        onConfirmPrintPDF={(reviewNode) => {
+          const mode = printSuperAdminReviewNode(
+            reviewNode,
+            `Laporan Pendataan & Perhitungan Jemaat GKJ Kotagede (${exportYear})`
+          );
+          showToast(mode === 'popup' ? 'Jendela cetak PDF dibuka.' : 'Dialog cetak PDF dibuka.');
+        }}
         onConfirmDownloadDocs={() => { downloadSuperAdminDocs(reportHtml, exportYear, exportPreset); setReviewModal((m) => ({ ...m, open: false })); showToast('Dokumen Docs (.doc) diunduh.'); }}
         year={exportYear} wilayahFilter={activeWilayahLabel} preset={exportPreset} maskIds={maskIds}
         stats={stats} rekapRows={rekapRows} rekapTotals={rekapTotals} conclusions={conclusions}
