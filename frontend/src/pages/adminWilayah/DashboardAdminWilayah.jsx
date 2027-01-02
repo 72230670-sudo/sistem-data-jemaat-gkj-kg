@@ -8,7 +8,7 @@ import { buildWaUrl, formatTanggalIndo, isAdminWilayahRole, maskIdentifier, norm
 import Icon from '../../features/adminWilayah/components/AdminWilayahIcon';
 import { ColumnBarChart, DonutChart, SakramenBreakdownCard } from '../../features/adminWilayah/components/WilayahCharts';
 import { uploadMemberPhoto } from '../../services/adminWilayah/storageService';
-import { createJemaatWithGerejawi, deleteJemaatInWilayah, deleteKeluargaByNoKk, fetchJemaatByWilayah as fetchJemaatByWilayahService, upsertKeluarga } from '../../services/adminWilayah/jemaatService';
+import { createJemaatWithGerejawi, deleteJemaatInWilayah, deleteKeluargaByNoKk, fetchJemaatByWilayah as fetchJemaatByWilayahService, updateAccountProfile, updateJemaatWithGerejawi, upsertKeluarga } from '../../services/adminWilayah/jemaatService';
 
 
 
@@ -839,32 +839,23 @@ export default function DashboardAdminWilayah() {
             }
         }
 
-        const { error } = await supabase
-            .from('jemaat')
-            .update({
-                nama_lengkap: editingJemaat.nama_lengkap,
-                jenis_kelamin: editingJemaat.jenis_kelamin,
-                no_kk: editingJemaat.no_kk || null,
-                tmpt_lhr: editingJemaat.tmpt_lhr || null,
-                tgl_lhr: editingJemaat.tgl_lhr || null,
-                gol_darah: editingJemaat.gol_darah || null,
-                status_jemaat: statusAman,
-                no_hp: editingJemaat.no_hp || null,
-                foto: fotoFinal,
-            })
-            .eq('nik', editingJemaat.nik)
-            .eq('id_wil', adminWilayah.id_wil);
-        setSaving(false);
-
-        if (error) {
-            setErrorMsg(`Gagal memperbarui data: ${error.message}`);
-            return;
-        }
-
-        const { error: gErr } = await supabase
-            .from('gerejawi')
-            .upsert(
-                {
+        let updateResult;
+        try {
+            updateResult = await updateJemaatWithGerejawi({
+                nik: editingJemaat.nik,
+                idWil: adminWilayah.id_wil,
+                jemaatPayload: {
+                    nama_lengkap: editingJemaat.nama_lengkap,
+                    jenis_kelamin: editingJemaat.jenis_kelamin,
+                    no_kk: editingJemaat.no_kk || null,
+                    tmpt_lhr: editingJemaat.tmpt_lhr || null,
+                    tgl_lhr: editingJemaat.tgl_lhr || null,
+                    gol_darah: editingJemaat.gol_darah || null,
+                    status_jemaat: statusAman,
+                    no_hp: editingJemaat.no_hp || null,
+                    foto: fotoFinal,
+                },
+                gerejawiPayload: {
                     nik: editingJemaat.nik,
                     status_baptis: Boolean(editingJemaat.status_baptis),
                     tgl_baptis: editingJemaat.tgl_baptis || null,
@@ -872,10 +863,16 @@ export default function DashboardAdminWilayah() {
                     tgl_sidi: editingJemaat.tgl_sidi || null,
                     tgl_pernikahan: editingJemaat.tgl_pernikahan || null,
                 },
-                { onConflict: 'nik' }
-            );
-        if (gErr) {
-            setErrorMsg(`Biodata tersimpan, tetapi gerejawi gagal diperbarui: ${gErr.message}`);
+            });
+        } catch (err) {
+            setSaving(false);
+            setErrorMsg(`Gagal memperbarui data: ${err?.message || 'Terjadi kesalahan.'}`);
+            return;
+        }
+        setSaving(false);
+
+        if (updateResult?.gerejawiError) {
+            setErrorMsg(`Biodata tersimpan, tetapi gerejawi gagal diperbarui: ${updateResult.gerejawiError}`);
         }
 
         await fetchJemaatByWilayah(adminWilayah.id_wil);
@@ -925,10 +922,7 @@ export default function DashboardAdminWilayah() {
         setSavingAccount(true);
         setErrorMsg('');
 
-        const { error } = await supabase
-            .from('profiles')
-            .update({ nama_lengkap: accountForm.nama_lengkap.trim() })
-            .eq('id', currentUserId);
+        const { error } = await updateAccountProfile(currentUserId, accountForm.nama_lengkap.trim());
         setSavingAccount(false);
 
         if (error) {
@@ -2572,6 +2566,8 @@ export default function DashboardAdminWilayah() {
         </div>
     );
 }
+
+
 
 
 

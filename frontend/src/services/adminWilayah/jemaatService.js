@@ -113,4 +113,31 @@ export async function createJemaatWithGerejawi({ jemaatPayload, gerejawiPayload 
     }
 }
 
+export async function updateJemaatWithGerejawi({ nik, idWil, jemaatPayload, gerejawiPayload }) {
+    const { error } = await supabase
+        .from('jemaat')
+        .update(jemaatPayload)
+        .eq('nik', nik)
+        .eq('id_wil', idWil);
 
+    if (error) {
+        throw new Error(`Gagal memperbarui data jemaat: ${error.message}`);
+    }
+
+    const { error: gErr } = await supabase
+        .from('gerejawi')
+        .upsert(gerejawiPayload, { onConflict: 'nik' });
+
+    if (gErr) {
+        throw new Error(`Data jemaat terupdate, tetapi gerejawi gagal: ${gErr.message}`);
+    }
+}
+
+export async function updateAccountProfile(userId, namaLengkap) {
+    const { error } = await supabase
+        .from('profiles')
+        .update({ nama_lengkap: namaLengkap })
+        .eq('id', userId);
+
+    return { error: error || null };
+}
